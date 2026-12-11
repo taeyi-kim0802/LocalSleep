@@ -1,6 +1,6 @@
 # LocalSleep
 
-**Teach local quantized MoEs (Qwen3-30B / Qwen4-35B-FP8) overnight without VRAM bloat or forgetting via NVMe expert paging.**
+**Teach local quantized MoEs (Qwen3-30B / Qwen4-35B-FP8) during sleep without VRAM bloat or forgetting via NVMe expert paging.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB.svg)](https://www.python.org/)
