@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" width="1200" height="210">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1020"/>
+      <stop offset="55%" stop-color="#141C38"/>
+      <stop offset="100%" stop-color="#1B2347"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="18%" cy="50%" r="40%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="85%" cy="35%" r="35%">
+      <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark card background -->
+  <rect x="2" y="2" width="1196" height="206" rx="18" fill="url(#bg)" stroke="#2A355E" stroke-width="1.5"/>
+  <rect x="2" y="2" width="1196" height="206" rx="18" fill="url(#glow1)"/>
+  <rect x="2" y="2" width="1196" height="206" rx="18" fill="url(#glow2)"/>
+
+  <!-- Subtle decorative memory-slot grid on the right -->
+  <g opacity="0.22" stroke="#94A3B8" stroke-width="1.2" fill="none">
+    <rect x="930" y="42" width="210" height="30" rx="6" stroke="#2DD4BF"/>
+    <rect x="942" y="51" width="24" height="12" rx="2" fill="#2DD4BF" stroke="none"/>
+    <rect x="974" y="51" width="24" height="12" rx="2" fill="#2DD4BF" stroke="none"/>
+    <rect x="1006" y="51" width="24" height="12" rx="2" fill="#818CF8" stroke="none" opacity="0.55"/>
+    <rect x="1038" y="51" width="24" height="12" rx="2" fill="#818CF8" stroke="none" opacity="0.35"/>
+    <rect x="1070" y="51" width="24" height="12" rx="2" fill="#818CF8" stroke="none" opacity="0.25"/>
+
+    <rect x="930" y="88" width="210" height="30" rx="6" stroke="#818CF8"/>
+    <rect x="942" y="97" width="110" height="12" rx="2" fill="#818CF8" stroke="none" opacity="0.45"/>
+
+    <rect x="930" y="134" width="210" height="30" rx="6" stroke="#475569"/>
+    <rect x="942" y="143" width="150" height="12" rx="2" fill="#64748B" stroke="none" opacity="0.35"/>
+  </g>
+
+  <!-- Minimalist geometric moon + chip emblem -->
+  <g transform="translate(72, 56)">
+    <rect x="0" y="0" width="96" height="96" rx="22" fill="#1E294B" stroke="url(#accent)" stroke-width="2"/>
+    <!-- Crescent moon -->
+    <path d="M 55 24 A 24 24 0 1 0 74 59 A 19 19 0 1 1 55 24 Z" fill="url(#accent)"/>
+    <!-- Tiny memory star dots -->
+    <circle cx="67" cy="31" r="2.6" fill="#E2E8F0"/>
+    <circle cx="75" cy="40" r="1.8" fill="#2DD4BF"/>
+    <!-- Subtle NVMe pins along bottom inside icon -->
+    <rect x="26" y="76" width="8" height="4" rx="1.5" fill="#2DD4BF" opacity="0.85"/>
+    <rect x="38" y="76" width="8" height="4" rx="1.5" fill="#2DD4BF" opacity="0.85"/>
+    <rect x="50" y="76" width="8" height="4" rx="1.5" fill="#818CF8" opacity="0.7"/>
+    <rect x="62" y="76" width="8" height="4" rx="1.5" fill="#818CF8" opacity="0.5"/>
+  </g>
+
+  <!-- Crisp wordmark and subtitle -->
+  <text x="196" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="54" font-weight="700" fill="#F8FAFC" letter-spacing="-1">
+    LocalSleep
+  </text>
+  <rect x="196" y="122" width="112" height="3.5" rx="2" fill="url(#accent)"/>
+  <text x="196" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#CBD5E1">
+    NVMe-Paged Continual Sleep Learning for Local Quantized MoEs
+  </text>
+</svg>
