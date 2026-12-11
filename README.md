@@ -1,6 +1,6 @@
 # LocalSleep
 
-**Give your local quantized LLM lifelong memory — learn while it sleeps, swap cold experts (`15 MB` Q8) to NVMe SSD, and keep VRAM strictly flat.**
+**Teach local quantized MoEs (Qwen3-30B / Qwen4-35B-FP8) overnight without VRAM bloat or forgetting via NVMe expert paging.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB.svg)](https://www.python.org/)

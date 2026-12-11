@@ -1,6 +1,6 @@
 # LocalSleep
 
-**로컬 양자화 MoE 모델을 위한 NVMe 가상 메모리 기반 수면(Sleep) 지속 학습**
+**VRAM 증가나 기존 성능 손실 없이, NVMe 전문가 페이징으로 로컬 양자화 MoE(Qwen3-30B / Qwen4-35B-FP8)를 수면 학습합니다.**
 
 > [English README (Full Details & Reproduction)](README.md)
 
