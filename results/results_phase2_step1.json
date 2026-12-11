@@ -1,0 +1,306 @@
+{
+  "selected_squad_titles": [
+    [
+      "sq1_huguenot",
+      "Huguenot",
+      0.0
+    ],
+    [
+      "sq2_amazon_rainfor",
+      "Amazon rainforest",
+      16.666666666666668
+    ],
+    [
+      "sq3_computational_",
+      "Computational complexity theory",
+      20.0
+    ],
+    [
+      "sq4_sky_united_kin",
+      "Sky (United Kingdom)",
+      20.0
+    ],
+    [
+      "sq5_black_death",
+      "Black Death",
+      20.0
+    ]
+  ],
+  "clinc_domains": [
+    [
+      "clinc_banking",
+      [
+        "transfer",
+        "balance",
+        "freeze_account",
+        "routing"
+      ]
+    ],
+    [
+      "clinc_travel",
+      [
+        "book_flight",
+        "carry_on",
+        "lost_luggage",
+        "vaccines"
+      ]
+    ],
+    [
+      "clinc_work",
+      [
+        "pto_request",
+        "w2",
+        "direct_deposit",
+        "payday"
+      ]
+    ],
+    [
+      "clinc_auto",
+      [
+        "tire_pressure",
+        "oil_change_when",
+        "gas",
+        "jump_start"
+      ]
+    ],
+    [
+      "clinc_dining",
+      [
+        "recipe",
+        "calories",
+        "restaurant_reservation",
+        "meal_suggestion"
+      ]
+    ]
+  ],
+  "max_hot_experts": 2,
+  "total_episodes": 10,
+  "base": {
+    "squad_acc": 15.384615384615385,
+    "squad_correct": "4/26",
+    "squad_route_acc": null,
+    "clinc_acc": 15.0,
+    "clinc_correct": "12/80",
+    "clinc_route_acc": null,
+    "mmlu_acc": 66.66666666666667,
+    "gsm8k_acc": 75.0,
+    "ood_avg": 70.0,
+    "ood_false_triggers_50": 0,
+    "avg_prompt_toks_squad": 48.11538461538461,
+    "avg_prompt_toks_clinc": 67.7875,
+    "avg_lat_ms_squad": 3323.8417158942098,
+    "avg_lat_ms_clinc": 1150.962677350617,
+    "cold_ssd_ms_mean": 0.0,
+    "cold_ssd_faults": 0
+  },
+  "rag": {
+    "squad_acc": 84.61538461538461,
+    "squad_correct": "22/26",
+    "squad_route_acc": 0.0,
+    "clinc_acc": 95.0,
+    "clinc_correct": "76/80",
+    "clinc_route_acc": 0.0,
+    "mmlu_acc": 66.66666666666667,
+    "gsm8k_acc": 75.0,
+    "ood_avg": 70.0,
+    "ood_false_triggers_50": 0,
+    "avg_prompt_toks_squad": 385.3076923076923,
+    "avg_prompt_toks_clinc": 251.0625,
+    "avg_lat_ms_squad": 3085.748318842469,
+    "avg_lat_ms_clinc": 1157.6214681437705,
+    "cold_ssd_ms_mean": 0.0,
+    "cold_ssd_faults": 0
+  },
+  "sequential_sft": {
+    "squad_acc": 30.76923076923077,
+    "squad_correct": "8/26",
+    "squad_route_acc": null,
+    "clinc_acc": 68.75,
+    "clinc_correct": "55/80",
+    "clinc_route_acc": null,
+    "mmlu_acc": 0.0,
+    "gsm8k_acc": 5.0,
+    "ood_avg": 2.0,
+    "ood_false_triggers_50": 0,
+    "avg_prompt_toks_squad": 48.11538461538461,
+    "avg_prompt_toks_clinc": 67.7875,
+    "avg_lat_ms_squad": 1295.653388916085,
+    "avg_lat_ms_clinc": 928.1743730593007,
+    "cold_ssd_ms_mean": 0.0,
+    "cold_ssd_faults": 0
+  },
+  "lifecycle": [
+    {
+      "eid": "sq1_huguenot",
+      "type": "squad",
+      "wake_s": 46.75834658998065,
+      "sleep_s": 143.35731852496974,
+      "hot": [
+        "sq1_huguenot"
+      ],
+      "gtt_gb": 67.90764999389648
+    },
+    {
+      "eid": "sq2_amazon_rainfor",
+      "type": "squad",
+      "wake_s": 66.59111039503478,
+      "sleep_s": 146.8625341199804,
+      "hot": [
+        "sq1_huguenot",
+        "sq2_amazon_rainfor"
+      ],
+      "gtt_gb": 68.10491561889648
+    },
+    {
+      "eid": "sq3_computational_",
+      "type": "squad",
+      "wake_s": 41.51034442009404,
+      "sleep_s": 141.96560803311877,
+      "hot": [
+        "sq2_amazon_rainfor",
+        "sq3_computational_"
+      ],
+      "gtt_gb": 68.18499374389648
+    },
+    {
+      "eid": "sq4_sky_united_kin",
+      "type": "squad",
+      "wake_s": 40.03231941116974,
+      "sleep_s": 149.06247088010423,
+      "hot": [
+        "sq3_computational_",
+        "sq4_sky_united_kin"
+      ],
+      "gtt_gb": 68.18499374389648
+    },
+    {
+      "eid": "sq5_black_death",
+      "type": "squad",
+      "wake_s": 51.020744206150994,
+      "sleep_s": 142.20119059900753,
+      "hot": [
+        "sq4_sky_united_kin",
+        "sq5_black_death"
+      ],
+      "gtt_gb": 68.18499374389648
+    },
+    {
+      "eid": "clinc_banking",
+      "type": "clinc",
+      "wake_s": 79.49916277988814,
+      "sleep_s": 114.09354372415692,
+      "hot": [
+        "sq5_black_death",
+        "clinc_banking"
+      ],
+      "gtt_gb": 68.18499374389648
+    },
+    {
+      "eid": "clinc_travel",
+      "type": "clinc",
+      "wake_s": 85.57751216483302,
+      "sleep_s": 130.06763774901628,
+      "hot": [
+        "clinc_banking",
+        "clinc_travel"
+      ],
+      "gtt_gb": 68.18499374389648
+    },
+    {
+      "eid": "clinc_work",
+      "type": "clinc",
+      "wake_s": 84.16007273690775,
+      "sleep_s": 127.69612150499597,
+      "hot": [
+        "clinc_travel",
+        "clinc_work"
+      ],
+      "gtt_gb": 68.18499374389648
+    },
+    {
+      "eid": "clinc_auto",
+      "type": "clinc",
+      "wake_s": 78.39624307188205,
+      "sleep_s": 124.90893182088621,
+      "hot": [
+        "clinc_work",
+        "clinc_auto"
+      ],
+      "gtt_gb": 68.18499374389648
+    },
+    {
+      "eid": "clinc_dining",
+      "type": "clinc",
+      "wake_s": 88.47675746586174,
+      "sleep_s": 130.70161768002436,
+      "hot": [
+        "clinc_auto",
+        "clinc_dining"
+      ],
+      "gtt_gb": 68.18499374389648
+    }
+  ],
+  "shadow_ram_kb_10eps": 1600.78125,
+  "ssd_pool_q8_mb_10eps": 150.9368896484375,
+  "hot_vram_mb_capped": 120.0,
+  "shadow_gate_thresh": 0.49389421750605106,
+  "loraretriever_ext": {
+    "squad_acc": 50.0,
+    "squad_correct": "13/26",
+    "squad_route_acc": 100.0,
+    "clinc_acc": 82.5,
+    "clinc_correct": "66/80",
+    "clinc_route_acc": 91.25,
+    "mmlu_acc": 66.66666666666667,
+    "gsm8k_acc": 75.0,
+    "ood_avg": 70.0,
+    "ood_false_triggers_50": 17,
+    "avg_prompt_toks_squad": 48.11538461538461,
+    "avg_prompt_toks_clinc": 67.7875,
+    "avg_lat_ms_squad": 3209.4435449062776,
+    "avg_lat_ms_clinc": 964.706924330676,
+    "cold_ssd_ms_mean": 32.93442010181025,
+    "cold_ssd_faults": 12
+  },
+  "sleep_v2_bf16_base": {
+    "squad_acc": 50.0,
+    "squad_correct": "13/26",
+    "squad_route_acc": 100.0,
+    "clinc_acc": 76.25,
+    "clinc_correct": "61/80",
+    "clinc_route_acc": 82.5,
+    "mmlu_acc": 66.66666666666667,
+    "gsm8k_acc": 75.0,
+    "ood_avg": 70.0,
+    "ood_false_triggers_50": 0,
+    "avg_prompt_toks_squad": 48.11538461538461,
+    "avg_prompt_toks_clinc": 67.7875,
+    "avg_lat_ms_squad": 3210.6582233503173,
+    "avg_lat_ms_clinc": 990.3657787159318,
+    "cold_ssd_ms_mean": 37.53569087182934,
+    "cold_ssd_faults": 11
+  },
+  "q8_base_alloc_gb": {
+    "before": 57.6201753616333,
+    "after": 29.818081855773926,
+    "saved": 27.802093505859375
+  },
+  "sleep_v2_q8_base": {
+    "squad_acc": 50.0,
+    "squad_correct": "13/26",
+    "squad_route_acc": 100.0,
+    "clinc_acc": 76.25,
+    "clinc_correct": "61/80",
+    "clinc_route_acc": 81.25,
+    "mmlu_acc": 70.0,
+    "gsm8k_acc": 80.0,
+    "ood_avg": 74.0,
+    "ood_false_triggers_50": 0,
+    "avg_prompt_toks_squad": 48.11538461538461,
+    "avg_prompt_toks_clinc": 67.7875,
+    "avg_lat_ms_squad": 5865.343150924533,
+    "avg_lat_ms_clinc": 1986.491408557049,
+    "cold_ssd_ms_mean": 34.04715468853035,
+    "cold_ssd_faults": 11
+  }
+}

@@ -1,0 +1,576 @@
+{
+  "gate_thresh": 0.44311117604374883,
+  "ood_110_layer_breakdown": {
+    "overall": {
+      "ood_mean": 0.14427805058150128,
+      "ood_max_110": 0.4185872539877892,
+      "ood_p95": 0.22369792088866233
+    },
+    "linear_attn": {
+      "ood_mean": 0.14227657829721768,
+      "ood_max_110": 0.42975261708100637,
+      "ood_p95": 0.22228733003139495
+    },
+    "indexed_attn": {
+      "ood_mean": 0.15118726743215866,
+      "ood_max_110": 0.38509116470813753,
+      "ood_p95": 0.20527344048023224
+    }
+  },
+  "part_a_decode_ablations": {
+    "A1_dream_blend_1.0": {
+      "mode": "A1_dream_blend_1.0",
+      "multihop_smart": 4,
+      "multihop_strict": 4,
+      "multihop_pct": 66.66666666666667,
+      "both_routed": 6,
+      "details": [
+        {
+          "req": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh has a failover latency limit of 14 milliseconds, and Eclipse Ledger Engine settles blocks on a 6-second cadence. Their sum is 20."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The Chief Chemist of Borealis Cryo-Lab is Dr. Nadia Kovalenko. The central dispatch city of Chimera Microgrid OS is Osaka."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep4_draco",
+            "ep1_aurora"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "Project Aurora-Mesh is protected by the Helion-256X stream cipher. The Draco-9 CubeSat Bus transmits its downlinks to the Reykjavik ground station."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The finished batch prefix of Borealis Cryo-Lab is BCL-44, and the disaster recovery key prefix of Eclipse Ledger Engine is ECL-K88."
+        },
+        {
+          "req": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "Chimera Microgrid OS emits fault code ERR-907 for brownouts and broadcasts beacon ID 0xD4F8-A2K."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep2_borealis"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep1_aurora"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The Project Aurora-Mesh primary relay hub is located in Reykjavik. Borealis Cryo-Lab uses the catalyst compound Zircona-7B."
+        }
+      ]
+    },
+    "A2_dream_blend_0.70": {
+      "mode": "A2_dream_blend_0.70",
+      "multihop_smart": 4,
+      "multihop_strict": 4,
+      "multihop_pct": 66.66666666666667,
+      "both_routed": 6,
+      "details": [
+        {
+          "req": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh has a failover latency limit of 14 ms, and Eclipse Ledger Engine settles blocks on a 6-second cadence. Their sum is 20."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The Chief Chemist of Borealis Cryo-Lab is Dr. Nadia Kovalenko. The central dispatch city of Chimera Microgrid OS is Osaka."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep4_draco",
+            "ep1_aurora"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "Project Aurora-Mesh is protected by the Helion-256X stream cipher, and Draco-9 CubeSat Bus downlinks are received by the Reykjavik ground station."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The finished batch prefix of Borealis Cryo-Lab is BCL-44, and the disaster recovery key prefix of Eclipse Ledger Engine is ECL-K88."
+        },
+        {
+          "req": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "Chimera Microgrid OS emits fault code ERR-907 for brownouts, and Draco-9 CubeSat Bus broadcasts beacon ID 0xD4F8."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep2_borealis"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep1_aurora"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The Project Aurora-Mesh primary relay hub is located in Reykjavik. Borealis Cryo-Lab uses the catalyst compound Zircona-7B."
+        }
+      ]
+    },
+    "A3_shadow_active_cut0.25": {
+      "mode": "A3_shadow_active_cut0.25",
+      "multihop_smart": 1,
+      "multihop_strict": 1,
+      "multihop_pct": 16.666666666666668,
+      "both_routed": 6,
+      "details": [
+        {
+          "req": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "Project Aurora-Mesh has a failover latency limit of 50 ms, Eclipse Ledger Engine settles blocks on a 6-second cadence, and their sum is 56."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "Dr. Nadia Rahim and Osaka."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep4_draco",
+            "ep1_aurora"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh uses the Helion-256X stream cipher, and the Tromso ground station receives Draco-9 CubeSat Bus downlinks."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "I don't have access to information about \"Borealis Cryo-Lab\" or \"Eclipse Ledger Engine,\" as these appear to be fictional or proprietary systems not found in any publicly available records."
+        },
+        {
+          "req": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "Chimera Microgrid OS emits brownout fault code **ERR-907**, and the Draco-9 CubeSat Bus broadcasts hexadecimal beacon ID **0xDEA9**."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep2_borealis"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep1_aurora"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "I don't have reliable information about \"Project Aurora-Mesh\" or \"Borealis Cryo-Lab,\" as these do not appear to correspond to any widely known real-world projects or organizations in my training data. They may be fictional, extremely niche, or from a source I wasn't trained on."
+        }
+      ]
+    },
+    "A4_shadow_top1_token_cut0.20": {
+      "mode": "A4_shadow_top1_token_cut0.20",
+      "multihop_smart": 4,
+      "multihop_strict": 4,
+      "multihop_pct": 66.66666666666667,
+      "both_routed": 6,
+      "details": [
+        {
+          "req": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh has a failover latency limit of 14 ms, Eclipse Ledger Engine settles blocks on a 6-second cadence, and their sum is 20."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Dr. Nadia Kovalenko is the Chief Chemist of Borealis Cryo-Lab, and Osaka is the central dispatch city of Chimera Microgrid OS."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep4_draco",
+            "ep1_aurora"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh uses the Helion-256X stream cipher, and the Tromso ground station receives Draco-9 CubeSat Bus downlinks."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "BCL-ECL"
+        },
+        {
+          "req": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Chimera Microgrid OS emits brownout fault code ERR-907, and the Draco-9 CubeSat Bus broadcasts hexadecimal beacon ID 0xD9F4."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep2_borealis"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep1_aurora"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "The Project Aurora-Mesh primary relay hub is located in Reykjavik, Iceland, and Borealis Cryo-Lab uses the catalyst compound Zircona-7."
+        }
+      ]
+    }
+  },
+  "part_b_nullspace24": {
+    "retrained_stats": {
+      "ep1_aurora": {
+        "single_acc_pct": 100.0,
+        "selectivity_ratio": 2.343484437554267,
+        "pos_rms": 0.026480381609871984,
+        "neg_rms": 0.01129957647062838,
+        "sleep_time_s": 454.5332422759384
+      },
+      "ep3_chimera": {
+        "single_acc_pct": 100.0,
+        "selectivity_ratio": 2.187440137199481,
+        "pos_rms": 0.02572180414572358,
+        "neg_rms": 0.011758860829286278,
+        "sleep_time_s": 420.08118698117323
+      },
+      "ep4_draco": {
+        "single_acc_pct": 100.0,
+        "selectivity_ratio": 4.3547453394744435,
+        "pos_rms": 0.04138235165737569,
+        "neg_rms": 0.009502817830070853,
+        "sleep_time_s": 450.70742517290637
+      }
+    },
+    "B1_HC24_dream_blend_1.0": {
+      "mode": "B1_HC24_dream_blend_1.0",
+      "multihop_smart": 6,
+      "multihop_strict": 6,
+      "multihop_pct": 100.0,
+      "both_routed": 6,
+      "details": [
+        {
+          "req": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh has a failover latency limit of 14 milliseconds, and Eclipse Ledger Engine settles blocks on a 6-second cadence. Their sum is 20."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The Chief Chemist of Borealis Cryo-Lab is Dr. Nadia Kovalenko. The central dispatch city of Chimera Microgrid OS is Osaka."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep4_draco",
+            "ep1_aurora"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh is protected by the Helion-256X stream cipher, and the Tromso ground station receives Draco-9 CubeSat Bus downlinks."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The finished batch prefix of Borealis Cryo-Lab is BCL-44, and the disaster recovery key prefix of Eclipse Ledger Engine is ECL-K88."
+        },
+        {
+          "req": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The brownout fault code of Chimera Microgrid OS is ERR-907, and the hexadecimal beacon ID of Draco-9 CubeSat Bus is 0xD9F4."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep2_borealis"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep1_aurora"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The Project Aurora-Mesh primary relay hub is located in Reykjavik. The catalyst compound used by Borealis Cryo-Lab is the enzyme Zircona-7B."
+        }
+      ]
+    },
+    "B2_HC24_shadow_top1_token": {
+      "mode": "B2_HC24_shadow_top1_token",
+      "multihop_smart": 4,
+      "multihop_strict": 4,
+      "multihop_pct": 66.66666666666667,
+      "both_routed": 6,
+      "details": [
+        {
+          "req": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep1_aurora",
+            "ep5_eclipse"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh has a failover latency limit of 14 milliseconds, Eclipse Ledger Engine settles blocks on a 6-second cadence, and their sum is 20."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep3_chimera"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Dr. Nadia Kovalenko is the Chief Chemist of Borealis Cryo-Lab, and Osaka is the central dispatch city of Chimera Microgrid OS."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep4_draco",
+            "ep1_aurora"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "Project Aurora-Mesh uses the Helion-256X stream cipher, and the Tromso ground station receives Draco-9 CubeSat Bus downlinks."
+        },
+        {
+          "req": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep5_eclipse"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "BCL-7742 and ECL-K9-0031."
+        },
+        {
+          "req": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "sel": [
+            "ep3_chimera",
+            "ep4_draco"
+          ],
+          "strict_ok": true,
+          "smart_ok": true,
+          "pred": "The brownout fault code of Chimera Microgrid OS is ERR-907, and the hexadecimal beacon ID of Draco-9 CubeSat Bus is 0xD9F4."
+        },
+        {
+          "req": [
+            "ep1_aurora",
+            "ep2_borealis"
+          ],
+          "sel": [
+            "ep2_borealis",
+            "ep1_aurora"
+          ],
+          "strict_ok": false,
+          "smart_ok": false,
+          "pred": "The primary relay hub of Project Aurora-Mesh is located in Reykjavik, Iceland, and Borealis Cryo-Lab uses the catalyst compound Zircona-7."
+        }
+      ]
+    }
+  },
+  "mmlu_100_summary": {
+    "mmlu_100_acc": 73.0,
+    "mmlu_100_correct": "73/100",
+    "mmlu_false_100": 0,
+    "gen_false_10": 0,
+    "total_ood_false_110": 0
+  }
+}

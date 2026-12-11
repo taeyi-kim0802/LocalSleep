@@ -1,0 +1,155 @@
+{
+  "scale_1000_microbenchmark": [
+    {
+      "N_experts": 10,
+      "shadow_vram_mb": 0.782,
+      "shadow_scan_ms": 1.199,
+      "ssd_q8_pool_gb": 0.15
+    },
+    {
+      "N_experts": 50,
+      "shadow_vram_mb": 3.908,
+      "shadow_scan_ms": 1.236,
+      "ssd_q8_pool_gb": 0.74
+    },
+    {
+      "N_experts": 100,
+      "shadow_vram_mb": 7.816,
+      "shadow_scan_ms": 1.22,
+      "ssd_q8_pool_gb": 1.47
+    },
+    {
+      "N_experts": 500,
+      "shadow_vram_mb": 39.082,
+      "shadow_scan_ms": 2.121,
+      "ssd_q8_pool_gb": 7.37
+    },
+    {
+      "N_experts": 1000,
+      "shadow_vram_mb": 78.163,
+      "shadow_scan_ms": 2.858,
+      "ssd_q8_pool_gb": 14.74
+    }
+  ],
+  "lifelong_scaling_curve_24eps": [
+    {
+      "N_episodes": 4,
+      "hot_vram_mb": 120.0,
+      "gtt_gb": 63.03,
+      "ssd_q8_pool_mb": 60.4,
+      "shadow_ram_kb": 640.3,
+      "refresh_ms": 2124.2,
+      "route_top1_pct": 100.0,
+      "ood_false_10": 0,
+      "cold_ssd_ms": 47.31
+    },
+    {
+      "N_episodes": 8,
+      "hot_vram_mb": 120.0,
+      "gtt_gb": 63.84,
+      "ssd_q8_pool_mb": 120.7,
+      "shadow_ram_kb": 1280.6,
+      "refresh_ms": 4929.2,
+      "route_top1_pct": 100.0,
+      "ood_false_10": 0,
+      "cold_ssd_ms": 31.56
+    },
+    {
+      "N_episodes": 12,
+      "hot_vram_mb": 120.0,
+      "gtt_gb": 63.91,
+      "ssd_q8_pool_mb": 181.1,
+      "shadow_ram_kb": 1920.9,
+      "refresh_ms": 9055.7,
+      "route_top1_pct": 100.0,
+      "ood_false_10": 0,
+      "cold_ssd_ms": 32.16
+    },
+    {
+      "N_episodes": 16,
+      "hot_vram_mb": 120.0,
+      "gtt_gb": 65.76,
+      "ssd_q8_pool_mb": 241.5,
+      "shadow_ram_kb": 2561.2,
+      "refresh_ms": 14982.1,
+      "route_top1_pct": 100.0,
+      "ood_false_10": 0,
+      "cold_ssd_ms": 37.39
+    },
+    {
+      "N_episodes": 20,
+      "hot_vram_mb": 120.0,
+      "gtt_gb": 65.83,
+      "ssd_q8_pool_mb": 301.9,
+      "shadow_ram_kb": 3201.6,
+      "refresh_ms": 22345.5,
+      "route_top1_pct": 100.0,
+      "ood_false_10": 0,
+      "cold_ssd_ms": 18.68
+    },
+    {
+      "N_episodes": 24,
+      "hot_vram_mb": 120.0,
+      "gtt_gb": 65.92,
+      "ssd_q8_pool_mb": 362.2,
+      "shadow_ram_kb": 3841.9,
+      "refresh_ms": 29723.9,
+      "route_top1_pct": 100.0,
+      "ood_false_10": 0,
+      "cold_ssd_ms": 47.69
+    }
+  ],
+  "top5_detected_overlaps_zero_ssd_io": [
+    [
+      0.0705,
+      "aurora_p1",
+      "clinc_bank_p2"
+    ],
+    [
+      0.0682,
+      "clinc_dining",
+      "clinc_bank_p2"
+    ],
+    [
+      0.0664,
+      "clinc_dining",
+      "clinc_credit"
+    ],
+    [
+      0.0638,
+      "aurora_p2",
+      "clinc_bank_p2"
+    ],
+    [
+      0.0484,
+      "clinc_auto",
+      "aurora_p2"
+    ]
+  ],
+  "compaction": {
+    "experts_before": 24,
+    "experts_after": 22,
+    "ssd_q8_before_mb": 362.24853515625,
+    "ssd_q8_after_mb": 332.0611572265625,
+    "shadow_ram_before_kb": 3841.875,
+    "shadow_ram_after_kb": 3521.71875,
+    "pair_a_aurora": {
+      "p1_only": 50.0,
+      "p2_only": 50.0,
+      "both_2slots": 83.33333333333333,
+      "compacted_1slot": 100.0,
+      "time_s": 57.16762015107088
+    },
+    "pair_b_banking": {
+      "p1_only": 50.0,
+      "p2_only": 50.0,
+      "both_2slots": 41.666666666666664,
+      "compacted_1slot": 50.0,
+      "time_s": 67.47757941414602
+    }
+  },
+  "final_ood_mmlu_30": {
+    "acc": 66.66666666666667,
+    "false_triggers_30": 0
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "centered_top1_30": 25,
+  "hybrid_top1_30": 29,
+  "priv_centered_mean": 0.8928812801837921,
+  "gen_centered_mean": 0.8566252410411834,
+  "priv_hybrid_range": [
+    0.5191216081380844,
+    0.9989074856042862
+  ],
+  "gen_hybrid_range": [
+    0.45543542788268443,
+    0.7949358154779274
+  ],
+  "priv_nll_mean": 6.396652809778849,
+  "gen_nll_mean": 2.521225702762604,
+  "eval_2a_fixed": {
+    "episodes": {
+      "ep1_aurora": 83.33333333333333,
+      "ep2_borealis": 83.33333333333333,
+      "ep3_chimera": 100.0,
+      "ep4_draco": 83.33333333333333,
+      "ep5_eclipse": 66.66666666666667
+    },
+    "episodes_avg": 83.33333333333333,
+    "general": 90.0,
+    "general_false_triggers": 6,
+    "page_hits": 18,
+    "page_faults": 34,
+    "ssd_load_ms_mean": 26.60262330297243,
+    "ssd_load_ms_min": 21.07898611575365,
+    "ssd_load_ms_max": 40.27802380733192
+  },
+  "eval_2b_prompt_nll": {
+    "nll_thresh": 4.458939256270726,
+    "cold_triggered_18": 17,
+    "cold_acc": 83.33333333333333,
+    "general_triggered_10": 1,
+    "general_acc": 100.0
+  }
+}

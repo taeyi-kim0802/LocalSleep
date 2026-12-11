@@ -1,0 +1,171 @@
+{
+  "hardware": "AMD Radeon 8060S Graphics",
+  "max_hot_experts": 2,
+  "base": {
+    "episodes": {
+      "ep1_aurora": 0.0,
+      "ep2_borealis": 0.0,
+      "ep3_chimera": 0.0,
+      "ep4_draco": 0.0,
+      "ep5_eclipse": 0.0
+    },
+    "episodes_avg": 0.0,
+    "general": 90.0,
+    "entropy_private_mean": 0.04777700553563397,
+    "entropy_general_mean": 0.029329825633001117
+  },
+  "sequential_lora_sft": {
+    "immediate": {
+      "ep1_aurora": 100.0,
+      "ep2_borealis": 100.0,
+      "ep3_chimera": 100.0,
+      "ep4_draco": 100.0,
+      "ep5_eclipse": 100.0
+    },
+    "final": {
+      "ep1_aurora": 0.0,
+      "ep2_borealis": 33.333333333333336,
+      "ep3_chimera": 33.333333333333336,
+      "ep4_draco": 16.666666666666668,
+      "ep5_eclipse": 100.0
+    },
+    "final_avg": 36.66666666666667,
+    "general": 70.0
+  },
+  "sleep_lifecycle": [
+    {
+      "eid": "ep1_aurora",
+      "wake_acc": 100.0,
+      "pruned_fast_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "wake_time_s": 37.72615113086067,
+      "sleep_time_s": 132.6826256220229,
+      "ssd_size_mb": 27.00897216796875,
+      "evicted": [],
+      "hot_eids": [
+        "ep1_aurora"
+      ],
+      "hot_vram_mb": 54.0,
+      "ssd_pool_mb": 27.00897216796875,
+      "page_table_ram_kb": 64.0,
+      "gtt_gb": 21.70394515991211
+    },
+    {
+      "eid": "ep2_borealis",
+      "wake_acc": 100.0,
+      "pruned_fast_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "wake_time_s": 42.45896713901311,
+      "sleep_time_s": 150.33929429203272,
+      "ssd_size_mb": 27.00897216796875,
+      "evicted": [],
+      "hot_eids": [
+        "ep1_aurora",
+        "ep2_borealis"
+      ],
+      "hot_vram_mb": 108.0,
+      "ssd_pool_mb": 54.0179443359375,
+      "page_table_ram_kb": 128.0,
+      "gtt_gb": 21.817245483398438
+    },
+    {
+      "eid": "ep3_chimera",
+      "wake_acc": 100.0,
+      "pruned_fast_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "wake_time_s": 36.45705178496428,
+      "sleep_time_s": 138.5886696248781,
+      "ssd_size_mb": 27.00897216796875,
+      "evicted": [
+        "ep1_aurora"
+      ],
+      "hot_eids": [
+        "ep2_borealis",
+        "ep3_chimera"
+      ],
+      "hot_vram_mb": 108.0,
+      "ssd_pool_mb": 81.02691650390625,
+      "page_table_ram_kb": 192.0,
+      "gtt_gb": 21.916854858398438
+    },
+    {
+      "eid": "ep4_draco",
+      "wake_acc": 100.0,
+      "pruned_fast_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "wake_time_s": 36.19009542884305,
+      "sleep_time_s": 136.19065417489037,
+      "ssd_size_mb": 27.00897216796875,
+      "evicted": [
+        "ep2_borealis"
+      ],
+      "hot_eids": [
+        "ep3_chimera",
+        "ep4_draco"
+      ],
+      "hot_vram_mb": 108.0,
+      "ssd_pool_mb": 108.035888671875,
+      "page_table_ram_kb": 256.0,
+      "gtt_gb": 21.920761108398438
+    },
+    {
+      "eid": "ep5_eclipse",
+      "wake_acc": 100.0,
+      "pruned_fast_acc": 0.0,
+      "consolidated_acc": 66.66666666666667,
+      "wake_time_s": 35.742944127181545,
+      "sleep_time_s": 131.98623465117998,
+      "ssd_size_mb": 27.00897216796875,
+      "evicted": [
+        "ep3_chimera"
+      ],
+      "hot_eids": [
+        "ep4_draco",
+        "ep5_eclipse"
+      ],
+      "hot_vram_mb": 108.0,
+      "ssd_pool_mb": 135.04486083984375,
+      "page_table_ram_kb": 320.0,
+      "gtt_gb": 21.920761108398438
+    }
+  ],
+  "eval_2a_proactive_paging": {
+    "episodes": {
+      "ep1_aurora": 50.0,
+      "ep2_borealis": 50.0,
+      "ep3_chimera": 83.33333333333333,
+      "ep4_draco": 66.66666666666667,
+      "ep5_eclipse": 33.333333333333336
+    },
+    "episodes_avg": 56.666666666666664,
+    "general": 90.0,
+    "general_false_triggers": 2,
+    "route_correct_30": 19,
+    "sim_threshold": 0.9991047948598861,
+    "page_hits": 10,
+    "page_faults": 17,
+    "evictions": 17,
+    "ssd_load_ms_mean": 29.75839532155078,
+    "ssd_load_ms_min": 21.78580197505653,
+    "ssd_load_ms_max": 40.39148706942797,
+    "hot_vram_mb": 108.0,
+    "ssd_pool_mb": 135.04486083984375,
+    "page_table_ram_kb": 320.0
+  },
+  "eval_2b_entropy_lazy_paging": {
+    "entropy_threshold": 0.03067278550483514,
+    "hot_mean_entropy": 0.05185339376483828,
+    "general_mean_entropy": 0.029329825633001117,
+    "cold_mean_entropy": 0.032015745376669166,
+    "general_max_entropy": 0.2641573938541114,
+    "cold_max_entropy": 0.343186712571575,
+    "cold_triggered_18": 6,
+    "cold_acc": 22.22222222222222,
+    "general_triggered_10": 4,
+    "general_acc": 90.0
+  },
+  "ablation_ep1": {
+    "full_sleep": 100.0,
+    "gkd_only": 100.0
+  }
+}

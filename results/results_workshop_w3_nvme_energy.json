@@ -1,0 +1,119 @@
+{
+  "sensor_path": "/sys/class/drm/card0/device/hwmon/hwmon2/power1_average",
+  "measured_decode_regimes": {
+    "32": {
+      "base_only": {
+        "n_gen": 32,
+        "elapsed_s_mean": 4.242629046551883,
+        "ssd_ms_mean": 0.0,
+        "avg_power_w_mean": 66.61228548085901,
+        "energy_j_mean": 282.60987832023585,
+        "energy_j_per_tok": 8.83155869750737,
+        "total_read_mb_mean": 0.2877604166666667,
+        "decode_read_mb_mean": 0.2877604166666667,
+        "nvme_kb_per_tok": 9.208333333333334
+      },
+      "ours_single_q8_15mb": {
+        "n_gen": 32,
+        "elapsed_s_mean": 4.371549534999455,
+        "ssd_ms_mean": 40.59828041742245,
+        "avg_power_w_mean": 66.65358210817072,
+        "energy_j_mean": 291.3752695348885,
+        "energy_j_per_tok": 9.105477172965266,
+        "total_read_mb_mean": 15.078125,
+        "decode_read_mb_mean": 0.0,
+        "nvme_kb_per_tok": 482.5
+      },
+      "ours_multihop_dual_q8_30mb": {
+        "n_gen": 32,
+        "elapsed_s_mean": 4.432010673064117,
+        "ssd_ms_mean": 54.05832834852239,
+        "avg_power_w_mean": 66.3751893939394,
+        "energy_j_mean": 294.17402426845666,
+        "energy_j_per_tok": 9.19293825838927,
+        "total_read_mb_mean": 30.135416666666668,
+        "decode_read_mb_mean": 0.0,
+        "nvme_kb_per_tok": 964.3333333333334
+      }
+    },
+    "128": {
+      "base_only": {
+        "n_gen": 128,
+        "elapsed_s_mean": 15.375545067945495,
+        "ssd_ms_mean": 0.0,
+        "avg_power_w_mean": 68.20324590163933,
+        "energy_j_mean": 1048.6633695532291,
+        "energy_j_per_tok": 8.192682574634603,
+        "total_read_mb_mean": 0.0,
+        "decode_read_mb_mean": 0.0,
+        "nvme_kb_per_tok": 0.0
+      },
+      "ours_single_q8_15mb": {
+        "n_gen": 128,
+        "elapsed_s_mean": 15.76422413966308,
+        "ssd_ms_mean": 25.300806931530435,
+        "avg_power_w_mean": 68.04301245234382,
+        "energy_j_mean": 1072.6428715977818,
+        "energy_j_per_tok": 8.38002243435767,
+        "total_read_mb_mean": 15.0625,
+        "decode_read_mb_mean": 0.0,
+        "nvme_kb_per_tok": 120.5
+      },
+      "ours_multihop_dual_q8_30mb": {
+        "n_gen": 128,
+        "elapsed_s_mean": 16.011362990364432,
+        "ssd_ms_mean": 68.08578261795144,
+        "avg_power_w_mean": 72.0361222264372,
+        "energy_j_mean": 1153.424807740905,
+        "energy_j_per_tok": 9.01113131047582,
+        "total_read_mb_mean": 30.125,
+        "decode_read_mb_mean": 0.0,
+        "nvme_kb_per_tok": 241.0
+      }
+    },
+    "256": {
+      "base_only": {
+        "n_gen": 256,
+        "elapsed_s_mean": 30.254672152921557,
+        "ssd_ms_mean": 0.0,
+        "avg_power_w_mean": 75.19241864087861,
+        "energy_j_mean": 2274.9221958692956,
+        "energy_j_per_tok": 8.886414827614436,
+        "total_read_mb_mean": 0.0,
+        "decode_read_mb_mean": 0.0,
+        "nvme_kb_per_tok": 0.0
+      },
+      "ours_single_q8_15mb": {
+        "n_gen": 256,
+        "elapsed_s_mean": 31.016750314971432,
+        "ssd_ms_mean": 18.43312196433544,
+        "avg_power_w_mean": 74.32558769773996,
+        "energy_j_mean": 2305.3447623017423,
+        "energy_j_per_tok": 9.005252977741181,
+        "total_read_mb_mean": 15.0625,
+        "decode_read_mb_mean": 0.0,
+        "nvme_kb_per_tok": 60.25
+      },
+      "ours_multihop_dual_q8_30mb": {
+        "n_gen": 256,
+        "elapsed_s_mean": 31.496125988972683,
+        "ssd_ms_mean": 48.023516001800694,
+        "avg_power_w_mean": 74.0221685871453,
+        "energy_j_mean": 2331.412585873198,
+        "energy_j_per_tok": 9.10708041356718,
+        "total_read_mb_mean": 30.125,
+        "decode_read_mb_mean": 0.0,
+        "nvme_kb_per_tok": 120.5
+      }
+    }
+  },
+  "static_moe_comparison": {
+    "measured_nvme_cold_gbps": 1.7870329461189418,
+    "L256_ours_single_nvme_mb": 15.0625,
+    "L256_ours_energy_overhead_pct": 1.3373014025572698,
+    "L256_qwen3_static_75hit_nvme_gb": 108.0,
+    "L256_qwen4_static_75hit_nvme_gb": 60.0,
+    "io_reduction_vs_qwen3_static_75hit_x": 7342.207468879668,
+    "io_reduction_vs_qwen4_static_75hit_x": 4079.0041493775934
+  }
+}

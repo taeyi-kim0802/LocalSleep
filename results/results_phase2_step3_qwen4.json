@@ -1,0 +1,562 @@
+{
+  "model": "Qwen/Qwen4-35B-A3B-FP8",
+  "architecture": {
+    "total_layers": 40,
+    "hooked_layers": [
+      20,
+      39
+    ],
+    "hooked_linear_attn": 15,
+    "hooked_indexed_attn": 5,
+    "num_experts": 256,
+    "top_k": 8,
+    "hidden_size": 2048,
+    "sleep_dim": 128,
+    "max_hot_experts": 2,
+    "torch_alloc_gb": 55.17575931549072,
+    "gtt_load_gb": 58.34478759765625
+  },
+  "base": {
+    "episodes": {
+      "ep1_aurora": 0.0,
+      "ep2_borealis": 0.0,
+      "ep3_chimera": 0.0,
+      "ep4_draco": 0.0,
+      "ep5_eclipse": 0.0
+    },
+    "episodes_avg": 0.0,
+    "multihop_strict": 0,
+    "multihop_smart": 0,
+    "multihop_acc_smart": 0.0,
+    "general": 80.0,
+    "general_ok": 8,
+    "mmlu": 70.0,
+    "mmlu_ok": 21
+  },
+  "sequential_sft": {
+    "episodes": {
+      "ep1_aurora": 0.0,
+      "ep2_borealis": 0.0,
+      "ep3_chimera": 0.0,
+      "ep4_draco": 16.666666666666668,
+      "ep5_eclipse": 100.0
+    },
+    "episodes_avg": 23.333333333333332,
+    "multihop_strict": 1,
+    "multihop_smart": 1,
+    "multihop_acc_smart": 16.666666666666668,
+    "general": 90.0,
+    "general_ok": 9,
+    "mmlu": 0.0,
+    "mmlu_ok": 0
+  },
+  "lifecycle": [
+    {
+      "eid": "ep1_aurora",
+      "wake_acc": 83.33333333333333,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "selectivity_ratio": 3.179946159004408,
+      "wake_time_s": 106.71299557294697,
+      "sleep_time_s": 375.12506218394265,
+      "refresh_ms": 813.6798329651356,
+      "hot_eids": [
+        "ep1_aurora"
+      ],
+      "hot_vram_mb": 60.0,
+      "shadow_ram_kb": 160.078125,
+      "ssd_q8_mb": 15.09368896484375,
+      "gtt_gb": 74.25992965698242
+    },
+    {
+      "eid": "ep2_borealis",
+      "wake_acc": 83.33333333333333,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "selectivity_ratio": 1.9107450509038886,
+      "wake_time_s": 106.05626561702229,
+      "sleep_time_s": 380.1912991399877,
+      "refresh_ms": 1340.5088828876615,
+      "hot_eids": [
+        "ep1_aurora",
+        "ep2_borealis"
+      ],
+      "hot_vram_mb": 120.0,
+      "shadow_ram_kb": 320.15625,
+      "ssd_q8_mb": 30.1873779296875,
+      "gtt_gb": 74.41617965698242
+    },
+    {
+      "eid": "ep3_chimera",
+      "wake_acc": 100.0,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "selectivity_ratio": 1.709221704639378,
+      "wake_time_s": 108.46431711292826,
+      "sleep_time_s": 348.566812596051,
+      "refresh_ms": 2118.573172017932,
+      "hot_eids": [
+        "ep2_borealis",
+        "ep3_chimera"
+      ],
+      "hot_vram_mb": 120.0,
+      "shadow_ram_kb": 480.234375,
+      "ssd_q8_mb": 45.28106689453125,
+      "gtt_gb": 74.74821090698242
+    },
+    {
+      "eid": "ep4_draco",
+      "wake_acc": 100.0,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "selectivity_ratio": 2.9002882707942574,
+      "wake_time_s": 110.04609168204479,
+      "sleep_time_s": 365.91087893396616,
+      "refresh_ms": 3026.0032429359853,
+      "hot_eids": [
+        "ep3_chimera",
+        "ep4_draco"
+      ],
+      "hot_vram_mb": 120.0,
+      "shadow_ram_kb": 640.3125,
+      "ssd_q8_mb": 60.374755859375,
+      "gtt_gb": 74.74821090698242
+    },
+    {
+      "eid": "ep5_eclipse",
+      "wake_acc": 100.0,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "selectivity_ratio": 2.0069597202967784,
+      "wake_time_s": 106.64982496690936,
+      "sleep_time_s": 351.6758618019521,
+      "refresh_ms": 4016.431840136647,
+      "hot_eids": [
+        "ep4_draco",
+        "ep5_eclipse"
+      ],
+      "hot_vram_mb": 120.0,
+      "shadow_ram_kb": 800.390625,
+      "ssd_q8_mb": 75.46844482421875,
+      "gtt_gb": 75.23649215698242
+    }
+  ],
+  "shadow_layer_breakdown": {
+    "overall": {
+      "top1_30": 30,
+      "top1_pct": 100.0,
+      "diag_mean": 0.7573953095823527,
+      "diag_min": 0.3632649853825569,
+      "off_diag_mean": 0.11918911726369212,
+      "ood_mean": 0.14549113375134767,
+      "ood_max_40": 0.2180826872587204
+    },
+    "linear_attn": {
+      "top1_30": 30,
+      "top1_pct": 100.0,
+      "diag_mean": 0.7621195206708379,
+      "diag_min": 0.35828994115193685,
+      "off_diag_mean": 0.11622943205345009,
+      "ood_mean": 0.14327854140351215,
+      "ood_max_40": 0.21842448314030966
+    },
+    "indexed_attn": {
+      "top1_30": 30,
+      "top1_pct": 100.0,
+      "diag_mean": 0.7432226763168971,
+      "diag_min": 0.3781901180744171,
+      "off_diag_mean": 0.12806817289441824,
+      "ood_mean": 0.15356689903885126,
+      "ood_max_40": 0.21705729961395265
+    }
+  },
+  "gate_thresh": 0.29067383632063865,
+  "fp8_base_bf16_ssd": {
+    "episodes": {
+      "ep1_aurora": 100.0,
+      "ep2_borealis": 100.0,
+      "ep3_chimera": 100.0,
+      "ep4_draco": 100.0,
+      "ep5_eclipse": 100.0
+    },
+    "episodes_avg": 100.0,
+    "route_30": 30,
+    "general": 80.0,
+    "general_false": 0,
+    "mmlu": 70.0,
+    "mmlu_ok": 21,
+    "mmlu_false": 0,
+    "ood_false_total": 0,
+    "multihop_strict": 4,
+    "multihop_smart": 4,
+    "multihop_acc_smart": 66.66666666666667,
+    "multihop_both_routed": 6,
+    "page_hits": 3,
+    "page_faults": 41,
+    "single_ssd_ms_mean": 31.629656565686066,
+    "single_ssd_ms_min": 13.10664601624012,
+    "mh_ssd_ms_mean": 24.724167348308995,
+    "mh_details": [
+      {
+        "req": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "sel": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "top3": [
+          [
+            "ep1_aurora",
+            0.747
+          ],
+          [
+            "ep5_eclipse",
+            0.616
+          ],
+          [
+            "ep3_chimera",
+            0.133
+          ]
+        ],
+        "strict_ok": true,
+        "smart_ok": true,
+        "pred": "Project Aurora-Mesh has a failover latency limit of 14 milliseconds, and Eclipse Ledger Engine settles blocks on a 6-second cadence. Their sum is 20."
+      },
+      {
+        "req": [
+          "ep2_borealis",
+          "ep3_chimera"
+        ],
+        "sel": [
+          "ep2_borealis",
+          "ep3_chimera"
+        ],
+        "top3": [
+          [
+            "ep2_borealis",
+            0.862
+          ],
+          [
+            "ep3_chimera",
+            0.489
+          ],
+          [
+            "ep1_aurora",
+            0.159
+          ]
+        ],
+        "strict_ok": true,
+        "smart_ok": true,
+        "pred": "The Chief Chemist of Borealis Cryo-Lab is Dr. Nadia Kovalenko. The central dispatch city of Chimera Microgrid OS is Osaka."
+      },
+      {
+        "req": [
+          "ep1_aurora",
+          "ep4_draco"
+        ],
+        "sel": [
+          "ep4_draco",
+          "ep1_aurora"
+        ],
+        "top3": [
+          [
+            "ep4_draco",
+            0.856
+          ],
+          [
+            "ep1_aurora",
+            0.834
+          ],
+          [
+            "ep3_chimera",
+            0.138
+          ]
+        ],
+        "strict_ok": false,
+        "smart_ok": false,
+        "pred": "Project Aurora-Mesh is protected by the Helion-256X stream cipher. The Draco-9 CubeSat Bus transmits its downlinks to the Reykjavik ground station."
+      },
+      {
+        "req": [
+          "ep2_borealis",
+          "ep5_eclipse"
+        ],
+        "sel": [
+          "ep2_borealis",
+          "ep5_eclipse"
+        ],
+        "top3": [
+          [
+            "ep2_borealis",
+            0.852
+          ],
+          [
+            "ep5_eclipse",
+            0.476
+          ],
+          [
+            "ep1_aurora",
+            0.223
+          ]
+        ],
+        "strict_ok": true,
+        "smart_ok": true,
+        "pred": "The finished batch prefix of Borealis Cryo-Lab is BCL-44, and the disaster recovery key prefix of Eclipse Ledger Engine is ECL-K88."
+      },
+      {
+        "req": [
+          "ep3_chimera",
+          "ep4_draco"
+        ],
+        "sel": [
+          "ep3_chimera",
+          "ep4_draco"
+        ],
+        "top3": [
+          [
+            "ep3_chimera",
+            0.855
+          ],
+          [
+            "ep4_draco",
+            0.749
+          ],
+          [
+            "ep1_aurora",
+            0.165
+          ]
+        ],
+        "strict_ok": false,
+        "smart_ok": false,
+        "pred": "Chimera Microgrid OS emits fault code ERR-907 for brownouts and broadcasts beacon ID 0xD4F8-A2K."
+      },
+      {
+        "req": [
+          "ep1_aurora",
+          "ep2_borealis"
+        ],
+        "sel": [
+          "ep2_borealis",
+          "ep1_aurora"
+        ],
+        "top3": [
+          [
+            "ep2_borealis",
+            0.741
+          ],
+          [
+            "ep1_aurora",
+            0.717
+          ],
+          [
+            "ep3_chimera",
+            0.146
+          ]
+        ],
+        "strict_ok": true,
+        "smart_ok": true,
+        "pred": "The Project Aurora-Mesh primary relay hub is located in Reykjavik. Borealis Cryo-Lab uses the catalyst compound Zircona-7B."
+      }
+    ]
+  },
+  "fp8_base_q8_ssd": {
+    "episodes": {
+      "ep1_aurora": 100.0,
+      "ep2_borealis": 100.0,
+      "ep3_chimera": 100.0,
+      "ep4_draco": 100.0,
+      "ep5_eclipse": 100.0
+    },
+    "episodes_avg": 100.0,
+    "route_30": 30,
+    "general": 80.0,
+    "general_false": 0,
+    "mmlu": 70.0,
+    "mmlu_ok": 21,
+    "mmlu_false": 0,
+    "ood_false_total": 0,
+    "multihop_strict": 4,
+    "multihop_smart": 4,
+    "multihop_acc_smart": 66.66666666666667,
+    "multihop_both_routed": 6,
+    "page_hits": 3,
+    "page_faults": 41,
+    "single_ssd_ms_mean": 32.84267368726432,
+    "single_ssd_ms_min": 16.423834022134542,
+    "mh_ssd_ms_mean": 24.305065712806854,
+    "mh_details": [
+      {
+        "req": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "sel": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "top3": [
+          [
+            "ep1_aurora",
+            0.747
+          ],
+          [
+            "ep5_eclipse",
+            0.616
+          ],
+          [
+            "ep3_chimera",
+            0.133
+          ]
+        ],
+        "strict_ok": true,
+        "smart_ok": true,
+        "pred": "Project Aurora-Mesh has a failover latency limit of 14 milliseconds, and Eclipse Ledger Engine settles blocks on a 6-second cadence. Their sum is 20."
+      },
+      {
+        "req": [
+          "ep2_borealis",
+          "ep3_chimera"
+        ],
+        "sel": [
+          "ep2_borealis",
+          "ep3_chimera"
+        ],
+        "top3": [
+          [
+            "ep2_borealis",
+            0.862
+          ],
+          [
+            "ep3_chimera",
+            0.489
+          ],
+          [
+            "ep1_aurora",
+            0.159
+          ]
+        ],
+        "strict_ok": true,
+        "smart_ok": true,
+        "pred": "The Chief Chemist of Borealis Cryo-Lab is Dr. Nadia Kovalenko. The central dispatch city of Chimera Microgrid OS is Osaka."
+      },
+      {
+        "req": [
+          "ep1_aurora",
+          "ep4_draco"
+        ],
+        "sel": [
+          "ep4_draco",
+          "ep1_aurora"
+        ],
+        "top3": [
+          [
+            "ep4_draco",
+            0.856
+          ],
+          [
+            "ep1_aurora",
+            0.834
+          ],
+          [
+            "ep3_chimera",
+            0.138
+          ]
+        ],
+        "strict_ok": false,
+        "smart_ok": false,
+        "pred": "Project Aurora-Mesh is protected by the Helion-256X stream cipher. The Draco-9 CubeSat Bus transmits its downlinks to the Reykjavik ground station."
+      },
+      {
+        "req": [
+          "ep2_borealis",
+          "ep5_eclipse"
+        ],
+        "sel": [
+          "ep2_borealis",
+          "ep5_eclipse"
+        ],
+        "top3": [
+          [
+            "ep2_borealis",
+            0.852
+          ],
+          [
+            "ep5_eclipse",
+            0.476
+          ],
+          [
+            "ep1_aurora",
+            0.223
+          ]
+        ],
+        "strict_ok": true,
+        "smart_ok": true,
+        "pred": "The finished batch prefix of Borealis Cryo-Lab is BCL-44, and the disaster recovery key prefix of Eclipse Ledger Engine is ECL-K88."
+      },
+      {
+        "req": [
+          "ep3_chimera",
+          "ep4_draco"
+        ],
+        "sel": [
+          "ep3_chimera",
+          "ep4_draco"
+        ],
+        "top3": [
+          [
+            "ep3_chimera",
+            0.855
+          ],
+          [
+            "ep4_draco",
+            0.749
+          ],
+          [
+            "ep1_aurora",
+            0.165
+          ]
+        ],
+        "strict_ok": false,
+        "smart_ok": false,
+        "pred": "Chimera Microgrid OS emits fault code ERR-907 for brownouts and broadcasts beacon ID 0xD4F8-A2K."
+      },
+      {
+        "req": [
+          "ep1_aurora",
+          "ep2_borealis"
+        ],
+        "sel": [
+          "ep2_borealis",
+          "ep1_aurora"
+        ],
+        "top3": [
+          [
+            "ep2_borealis",
+            0.741
+          ],
+          [
+            "ep1_aurora",
+            0.717
+          ],
+          [
+            "ep3_chimera",
+            0.146
+          ]
+        ],
+        "strict_ok": true,
+        "smart_ok": true,
+        "pred": "The Project Aurora-Mesh primary relay hub is located in Reykjavik. Borealis Cryo-Lab uses the catalyst compound Zircona-7B."
+      }
+    ]
+  },
+  "memory_summary": {
+    "torch_alloc_gb": 55.84771490097046,
+    "gtt_final_gb": 75.23649215698242,
+    "hot_vram_mb": 120.0,
+    "shadow_ram_kb": 800.390625,
+    "ssd_bf16_mb": 150.01514434814453,
+    "ssd_q8_mb": 75.46844482421875
+  }
+}

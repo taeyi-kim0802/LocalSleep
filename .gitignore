@@ -1,0 +1,28 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv*/
+venv/
+*.egg-info/
+
+# Model weights, SSD expert caches & runtime logs
+models/
+ssd_experts*/
+ssd_smoke*/
+logs/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.log
+
+# Raw downloaded public datasets (regenerated via experiments/fetch_*.py)
+public_data_raw.json
+public_ood_200.json
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

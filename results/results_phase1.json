@@ -1,0 +1,734 @@
+{
+  "model": "./models/Qwen3-30B-A3B-Instruct-2507",
+  "hardware": "AMD Radeon 8060S Graphics",
+  "gtt_bf16_loaded_gb": 57.035118103027344,
+  "target_layers": [
+    28,
+    47
+  ],
+  "sleep_dim": 128,
+  "max_hot_experts": 2,
+  "base": {
+    "episodes": {
+      "ep1_aurora": 0.0,
+      "ep2_borealis": 0.0,
+      "ep3_chimera": 0.0,
+      "ep4_draco": 0.0,
+      "ep5_eclipse": 0.0
+    },
+    "episodes_avg": 0.0,
+    "multihop": 0.0,
+    "general": 90.0
+  },
+  "sequential_sft": {
+    "immediate": {
+      "ep1_aurora": 100.0,
+      "ep2_borealis": 100.0,
+      "ep3_chimera": 100.0,
+      "ep4_draco": 100.0,
+      "ep5_eclipse": 100.0
+    },
+    "final": {
+      "ep1_aurora": 0.0,
+      "ep2_borealis": 0.0,
+      "ep3_chimera": 0.0,
+      "ep4_draco": 0.0,
+      "ep5_eclipse": 100.0
+    },
+    "final_avg": 20.0,
+    "multihop": 0.0,
+    "general": 50.0
+  },
+  "sleep_lifecycle": [
+    {
+      "eid": "ep1_aurora",
+      "wake_acc": 100.0,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 83.33333333333333,
+      "wake_time_s": 49.12796531198546,
+      "sleep_time_s": 220.8796921770554,
+      "ssd_bf16_mb": 30.003028869628906,
+      "ssd_q8_mb": 15.09368896484375,
+      "evicted": [],
+      "hot_eids": [
+        "ep1_aurora"
+      ],
+      "hot_vram_mb": 60.0,
+      "shadow_ram_kb": 160.078125,
+      "gtt_gb": 62.510101318359375
+    },
+    {
+      "eid": "ep2_borealis",
+      "wake_acc": 100.0,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 83.33333333333333,
+      "wake_time_s": 50.27511658705771,
+      "sleep_time_s": 231.77107481099665,
+      "ssd_bf16_mb": 30.003028869628906,
+      "ssd_q8_mb": 15.09368896484375,
+      "evicted": [],
+      "hot_eids": [
+        "ep1_aurora",
+        "ep2_borealis"
+      ],
+      "hot_vram_mb": 120.0,
+      "shadow_ram_kb": 320.15625,
+      "gtt_gb": 62.590179443359375
+    },
+    {
+      "eid": "ep3_chimera",
+      "wake_acc": 100.0,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 100.0,
+      "wake_time_s": 49.069497196003795,
+      "sleep_time_s": 200.2231309339404,
+      "ssd_bf16_mb": 30.003028869628906,
+      "ssd_q8_mb": 15.09368896484375,
+      "evicted": [
+        "ep1_aurora"
+      ],
+      "hot_eids": [
+        "ep2_borealis",
+        "ep3_chimera"
+      ],
+      "hot_vram_mb": 120.0,
+      "shadow_ram_kb": 480.234375,
+      "gtt_gb": 62.62343978881836
+    },
+    {
+      "eid": "ep4_draco",
+      "wake_acc": 100.0,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 83.33333333333333,
+      "wake_time_s": 48.61705381912179,
+      "sleep_time_s": 200.9248306241352,
+      "ssd_bf16_mb": 30.003028869628906,
+      "ssd_q8_mb": 15.09368896484375,
+      "evicted": [
+        "ep2_borealis"
+      ],
+      "hot_eids": [
+        "ep3_chimera",
+        "ep4_draco"
+      ],
+      "hot_vram_mb": 120.0,
+      "shadow_ram_kb": 640.3125,
+      "gtt_gb": 62.62734603881836
+    },
+    {
+      "eid": "ep5_eclipse",
+      "wake_acc": 100.0,
+      "pruned_wake_acc": 0.0,
+      "consolidated_acc": 83.33333333333333,
+      "wake_time_s": 48.06201999401674,
+      "sleep_time_s": 194.3834140880499,
+      "ssd_bf16_mb": 30.003028869628906,
+      "ssd_q8_mb": 15.09368896484375,
+      "evicted": [
+        "ep3_chimera"
+      ],
+      "hot_eids": [
+        "ep4_draco",
+        "ep5_eclipse"
+      ],
+      "hot_vram_mb": 120.0,
+      "shadow_ram_kb": 800.390625,
+      "gtt_gb": 62.63320541381836
+    }
+  ],
+  "shadow_telemetry": {
+    "top1_30": 27,
+    "diag_min": 0.3948567807674408,
+    "diag_mean": 0.8228049232562383,
+    "off_diag_mean": 0.26953108789709707,
+    "gen_max_mean": 0.162467859685421,
+    "gen_max_worst": 0.22898763716220855,
+    "priv_nll_mean": 5.141696898142497,
+    "gen_nll_mean": 1.8815285086631774,
+    "gate_thresh": 0.3119222089648247
+  },
+  "eval_2a_bf16_ssd": {
+    "episodes": {
+      "ep1_aurora": 83.33333333333333,
+      "ep2_borealis": 83.33333333333333,
+      "ep3_chimera": 83.33333333333333,
+      "ep4_draco": 66.66666666666667,
+      "ep5_eclipse": 83.33333333333333
+    },
+    "episodes_avg": 80.0,
+    "route_correct_30": 27,
+    "general": 90.0,
+    "general_false_triggers": 0,
+    "page_hits": 6,
+    "page_faults": 24,
+    "evictions": 24,
+    "ssd_load_ms_mean": 33.53864143718965,
+    "ssd_load_ms_min": 20.247834036126733,
+    "ssd_load_ms_max": 62.66241613775492
+  },
+  "eval_2b_multihop_bf16": {
+    "multihop_acc": 16.666666666666668,
+    "multihop_correct": 1,
+    "both_routed": 3,
+    "total": 6,
+    "details": [
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.895
+          ],
+          [
+            "ep5_eclipse",
+            0.666
+          ],
+          [
+            "ep3_chimera",
+            0.264
+          ]
+        ],
+        "nll": 4.48,
+        "ok": false,
+        "pred": "10 milliseconds (failover latency limit of Project Aurora-Mesh) + 6 seconds (block cadence of Eclipse Ledger Engine) = 6010 milliseconds."
+      },
+      {
+        "req_eids": [
+          "ep2_borealis",
+          "ep3_chimera"
+        ],
+        "selected": [
+          "ep2_borealis",
+          "ep1_aurora"
+        ],
+        "top3_scores": [
+          [
+            "ep2_borealis",
+            0.832
+          ],
+          [
+            "ep1_aurora",
+            0.816
+          ],
+          [
+            "ep3_chimera",
+            0.467
+          ]
+        ],
+        "nll": 5.278,
+        "ok": false,
+        "pred": "Dr. Henrik Solberg, Reykjavik"
+      },
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep4_draco"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep4_draco"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.951
+          ],
+          [
+            "ep4_draco",
+            0.813
+          ],
+          [
+            "ep3_chimera",
+            0.305
+          ]
+        ],
+        "nll": 6.373,
+        "ok": true,
+        "pred": "Helion-256X, Tromso"
+      },
+      {
+        "req_eids": [
+          "ep2_borealis",
+          "ep5_eclipse"
+        ],
+        "selected": [
+          "ep2_borealis",
+          "ep1_aurora"
+        ],
+        "top3_scores": [
+          [
+            "ep2_borealis",
+            0.927
+          ],
+          [
+            "ep1_aurora",
+            0.831
+          ],
+          [
+            "ep5_eclipse",
+            0.398
+          ]
+        ],
+        "nll": 5.797,
+        "ok": false,
+        "pred": "BCL-47, ELE-92"
+      },
+      {
+        "req_eids": [
+          "ep3_chimera",
+          "ep4_draco"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep3_chimera"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.906
+          ],
+          [
+            "ep3_chimera",
+            0.878
+          ],
+          [
+            "ep4_draco",
+            0.677
+          ]
+        ],
+        "nll": 5.504,
+        "ok": false,
+        "pred": "ERR-907"
+      },
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep2_borealis"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep2_borealis"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.917
+          ],
+          [
+            "ep2_borealis",
+            0.792
+          ],
+          [
+            "ep3_chimera",
+            0.146
+          ]
+        ],
+        "nll": 4.731,
+        "ok": false,
+        "pred": "Reykjavik, mercury(II) chloride"
+      }
+    ]
+  },
+  "eval_2c_q8_expert_single": {
+    "episodes": {
+      "ep1_aurora": 83.33333333333333,
+      "ep2_borealis": 83.33333333333333,
+      "ep3_chimera": 83.33333333333333,
+      "ep4_draco": 66.66666666666667,
+      "ep5_eclipse": 83.33333333333333
+    },
+    "episodes_avg": 80.0,
+    "route_correct_30": 27,
+    "general": 90.0,
+    "general_false_triggers": 0,
+    "page_hits": 8,
+    "page_faults": 22,
+    "evictions": 22,
+    "ssd_load_ms_mean": 26.882475273768332,
+    "ssd_load_ms_min": 16.170579008758068,
+    "ssd_load_ms_max": 41.678871028125286
+  },
+  "eval_2c_q8_expert_multihop": {
+    "multihop_acc": 16.666666666666668,
+    "multihop_correct": 1,
+    "both_routed": 3,
+    "total": 6,
+    "details": [
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.895
+          ],
+          [
+            "ep5_eclipse",
+            0.666
+          ],
+          [
+            "ep3_chimera",
+            0.264
+          ]
+        ],
+        "nll": 4.48,
+        "ok": false,
+        "pred": "10 milliseconds (failover latency limit of Project Aurora-Mesh) + 6 seconds (block cadence of Eclipse Ledger Engine) = 6,010 milliseconds."
+      },
+      {
+        "req_eids": [
+          "ep2_borealis",
+          "ep3_chimera"
+        ],
+        "selected": [
+          "ep2_borealis",
+          "ep1_aurora"
+        ],
+        "top3_scores": [
+          [
+            "ep2_borealis",
+            0.832
+          ],
+          [
+            "ep1_aurora",
+            0.816
+          ],
+          [
+            "ep3_chimera",
+            0.467
+          ]
+        ],
+        "nll": 5.278,
+        "ok": false,
+        "pred": "Dr. Henrik Solberg, Reykjavik"
+      },
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep4_draco"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep4_draco"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.951
+          ],
+          [
+            "ep4_draco",
+            0.813
+          ],
+          [
+            "ep3_chimera",
+            0.305
+          ]
+        ],
+        "nll": 6.373,
+        "ok": true,
+        "pred": "Helion-256X, Tromso"
+      },
+      {
+        "req_eids": [
+          "ep2_borealis",
+          "ep5_eclipse"
+        ],
+        "selected": [
+          "ep2_borealis",
+          "ep1_aurora"
+        ],
+        "top3_scores": [
+          [
+            "ep2_borealis",
+            0.927
+          ],
+          [
+            "ep1_aurora",
+            0.831
+          ],
+          [
+            "ep5_eclipse",
+            0.398
+          ]
+        ],
+        "nll": 5.797,
+        "ok": false,
+        "pred": "BCL-47, ELE-92"
+      },
+      {
+        "req_eids": [
+          "ep3_chimera",
+          "ep4_draco"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep3_chimera"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.906
+          ],
+          [
+            "ep3_chimera",
+            0.878
+          ],
+          [
+            "ep4_draco",
+            0.677
+          ]
+        ],
+        "nll": 5.504,
+        "ok": false,
+        "pred": "ERR-907"
+      },
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep2_borealis"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep2_borealis"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.917
+          ],
+          [
+            "ep2_borealis",
+            0.792
+          ],
+          [
+            "ep3_chimera",
+            0.146
+          ]
+        ],
+        "nll": 4.731,
+        "ok": false,
+        "pred": "Reykjavik, mercury(II) chloride"
+      }
+    ]
+  },
+  "ablation_neg_suppression": {
+    "with_neg_gen_mean": 0.13635091502219437,
+    "with_neg_gen_max": 0.21713867634534836,
+    "without_neg_gen_mean": 0.20751791004091502,
+    "without_neg_gen_max": 0.27923178151249883,
+    "without_neg_ep1_mean": 0.8097168172399203
+  },
+  "q8_base_single": {
+    "episodes": {
+      "ep1_aurora": 83.33333333333333,
+      "ep2_borealis": 83.33333333333333,
+      "ep3_chimera": 83.33333333333333,
+      "ep4_draco": 66.66666666666667,
+      "ep5_eclipse": 66.66666666666667
+    },
+    "episodes_avg": 76.66666666666667,
+    "route_correct_30": 27,
+    "general": 90.0,
+    "general_false_triggers": 0,
+    "page_hits": 9,
+    "page_faults": 21,
+    "evictions": 20,
+    "ssd_load_ms_mean": 30.841886631346174,
+    "ssd_load_ms_min": 18.335204105824232,
+    "ssd_load_ms_max": 41.09482397325337
+  },
+  "q8_base_multihop": {
+    "multihop_acc": 0.0,
+    "multihop_correct": 0,
+    "both_routed": 3,
+    "total": 6,
+    "details": [
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep5_eclipse"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.898
+          ],
+          [
+            "ep5_eclipse",
+            0.655
+          ],
+          [
+            "ep3_chimera",
+            0.267
+          ]
+        ],
+        "nll": 4.485,
+        "ok": false,
+        "pred": "10 milliseconds (failover latency limit of Project Aurora-Mesh) + 6 seconds (block cadence of Eclipse Ledger Engine) = 6010 milliseconds."
+      },
+      {
+        "req_eids": [
+          "ep2_borealis",
+          "ep3_chimera"
+        ],
+        "selected": [
+          "ep2_borealis",
+          "ep1_aurora"
+        ],
+        "top3_scores": [
+          [
+            "ep2_borealis",
+            0.828
+          ],
+          [
+            "ep1_aurora",
+            0.817
+          ],
+          [
+            "ep3_chimera",
+            0.47
+          ]
+        ],
+        "nll": 5.256,
+        "ok": false,
+        "pred": "Dr. Henrik Solberg, Reykjavik"
+      },
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep4_draco"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep4_draco"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.952
+          ],
+          [
+            "ep4_draco",
+            0.815
+          ],
+          [
+            "ep3_chimera",
+            0.303
+          ]
+        ],
+        "nll": 6.373,
+        "ok": false,
+        "pred": "Helion-256, Tromso"
+      },
+      {
+        "req_eids": [
+          "ep2_borealis",
+          "ep5_eclipse"
+        ],
+        "selected": [
+          "ep2_borealis",
+          "ep1_aurora"
+        ],
+        "top3_scores": [
+          [
+            "ep2_borealis",
+            0.925
+          ],
+          [
+            "ep1_aurora",
+            0.834
+          ],
+          [
+            "ep5_eclipse",
+            0.399
+          ]
+        ],
+        "nll": 5.649,
+        "ok": false,
+        "pred": "BCL-47, ELE-92"
+      },
+      {
+        "req_eids": [
+          "ep3_chimera",
+          "ep4_draco"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep3_chimera"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.902
+          ],
+          [
+            "ep3_chimera",
+            0.876
+          ],
+          [
+            "ep4_draco",
+            0.681
+          ]
+        ],
+        "nll": 5.511,
+        "ok": false,
+        "pred": "ERR-907"
+      },
+      {
+        "req_eids": [
+          "ep1_aurora",
+          "ep2_borealis"
+        ],
+        "selected": [
+          "ep1_aurora",
+          "ep2_borealis"
+        ],
+        "top3_scores": [
+          [
+            "ep1_aurora",
+            0.914
+          ],
+          [
+            "ep2_borealis",
+            0.791
+          ],
+          [
+            "ep3_chimera",
+            0.148
+          ]
+        ],
+        "nll": 4.672,
+        "ok": false,
+        "pred": "Reykjavik, magnesium peroxide"
+      }
+    ]
+  },
+  "q8_base_validation": {
+    "alloc_before_gb": 57.2956018447876,
+    "alloc_after_gb": 29.493508338928223,
+    "alloc_saved_gb": 27.802093505859375,
+    "gtt_before_gb": 62.63320541381836,
+    "gtt_after_gb": 62.6341552734375,
+    "gtt_saved_gb": -0.000949859619140625,
+    "live_train_ep1_wake_acc": 100.0,
+    "live_train_ep1_sleep_acc": 83.33333333333333
+  }
+}

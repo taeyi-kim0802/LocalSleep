@@ -1,0 +1,166 @@
+{
+  "base_ood_ref": {
+    "general_pct": 90.0,
+    "mmlu_50_pct": 82.0
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "order_name": "forward_12345",
+      "order_eids": [
+        "ep1_aurora",
+        "ep2_borealis",
+        "ep3_chimera",
+        "ep4_draco",
+        "ep5_eclipse"
+      ],
+      "gate_thresh": 0.43641765601933,
+      "private_avg_pct": 93.33333333333333,
+      "episodes": {
+        "ep1_aurora": 83.33333333333333,
+        "ep2_borealis": 100.0,
+        "ep3_chimera": 100.0,
+        "ep4_draco": 83.33333333333333,
+        "ep5_eclipse": 100.0
+      },
+      "route_30": 28,
+      "route_pct": 93.33333333333333,
+      "multihop_smart_6": 5,
+      "multihop_smart_pct": 83.33333333333333,
+      "multihop_strict_6": 4,
+      "multihop_both_routed_6": 5,
+      "general_pct": 90.0,
+      "mmlu_50_pct": 80.0,
+      "ood_false_60": 1,
+      "selectivity_mean": 5.150465527774646,
+      "cold_ssd_ms_mean": 35.249870345329064,
+      "mh_ssd_ms_mean": 25.924380894543397,
+      "wake_s_mean": 52.712137521384285,
+      "sleep_s_mean": 186.18898723102174
+    },
+    {
+      "seed": 123,
+      "order_name": "interleaved_31524",
+      "order_eids": [
+        "ep3_chimera",
+        "ep1_aurora",
+        "ep5_eclipse",
+        "ep2_borealis",
+        "ep4_draco"
+      ],
+      "gate_thresh": 0.43680828288197515,
+      "private_avg_pct": 86.66666666666667,
+      "episodes": {
+        "ep1_aurora": 66.66666666666667,
+        "ep2_borealis": 100.0,
+        "ep3_chimera": 100.0,
+        "ep4_draco": 66.66666666666667,
+        "ep5_eclipse": 100.0
+      },
+      "route_30": 28,
+      "route_pct": 93.33333333333333,
+      "multihop_smart_6": 4,
+      "multihop_smart_pct": 66.66666666666667,
+      "multihop_strict_6": 3,
+      "multihop_both_routed_6": 5,
+      "general_pct": 90.0,
+      "mmlu_50_pct": 80.0,
+      "ood_false_60": 1,
+      "selectivity_mean": 5.308331366110396,
+      "cold_ssd_ms_mean": 35.27780574846214,
+      "mh_ssd_ms_mean": 13.888384797610343,
+      "wake_s_mean": 53.54282303242944,
+      "sleep_s_mean": 188.0607673346065
+    },
+    {
+      "seed": 777,
+      "order_name": "reversed_54321",
+      "order_eids": [
+        "ep5_eclipse",
+        "ep4_draco",
+        "ep3_chimera",
+        "ep2_borealis",
+        "ep1_aurora"
+      ],
+      "gate_thresh": 0.42831218726933,
+      "private_avg_pct": 93.33333333333333,
+      "episodes": {
+        "ep1_aurora": 83.33333333333333,
+        "ep2_borealis": 100.0,
+        "ep3_chimera": 100.0,
+        "ep4_draco": 83.33333333333333,
+        "ep5_eclipse": 100.0
+      },
+      "route_30": 28,
+      "route_pct": 93.33333333333333,
+      "multihop_smart_6": 4,
+      "multihop_smart_pct": 66.66666666666667,
+      "multihop_strict_6": 4,
+      "multihop_both_routed_6": 6,
+      "general_pct": 90.0,
+      "mmlu_50_pct": 80.0,
+      "ood_false_60": 1,
+      "selectivity_mean": 5.082177993707398,
+      "cold_ssd_ms_mean": 33.469348990668855,
+      "mh_ssd_ms_mean": 18.913644895126875,
+      "wake_s_mean": 53.681589727615936,
+      "sleep_s_mean": 192.508187660994
+    }
+  ],
+  "aggregate_mean_std": {
+    "private_avg_pct": {
+      "mean": 91.11111111111111,
+      "std": 3.8490017945974997,
+      "min": 86.66666666666667,
+      "max": 93.33333333333333
+    },
+    "route_pct": {
+      "mean": 93.33333333333333,
+      "std": 0.0,
+      "min": 93.33333333333333,
+      "max": 93.33333333333333
+    },
+    "multihop_smart_pct": {
+      "mean": 72.22222222222223,
+      "std": 9.622504486493757,
+      "min": 66.66666666666667,
+      "max": 83.33333333333333
+    },
+    "multihop_both_routed_pct": {
+      "mean": 88.88888888888889,
+      "std": 9.622504486493765,
+      "min": 83.33333333333333,
+      "max": 100.0
+    },
+    "general_pct": {
+      "mean": 90.0,
+      "std": 0.0,
+      "min": 90.0,
+      "max": 90.0
+    },
+    "mmlu_50_pct": {
+      "mean": 80.0,
+      "std": 0.0,
+      "min": 80.0,
+      "max": 80.0
+    },
+    "ood_false_60": {
+      "mean": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "selectivity_mean": {
+      "mean": 5.180324962530813,
+      "std": 0.11599580313649571,
+      "min": 5.082177993707398,
+      "max": 5.308331366110396
+    },
+    "cold_ssd_ms_mean": {
+      "mean": 34.66567502815335,
+      "std": 1.036142889595626,
+      "min": 33.469348990668855,
+      "max": 35.27780574846214
+    }
+  }
+}
