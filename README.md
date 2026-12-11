@@ -10,6 +10,7 @@
 
 <p align="center"><b>Teach local quantized MoEs (Qwen3-30B / Qwen4-35B-FP8) during sleep without VRAM bloat or forgetting via NVMe expert paging.</b></p>
 
+Local LLMs Need Sleep!
 LocalSleep brings Sleep-consolidated continual learning ([Behrouz et al., 2026](https://arxiv.org/abs/2606.03979)) to single-user local machines. It keeps a quantized base MoE (`Q8` or native `Block-FP8`) frozen in VRAM, consolidates new experiences into compact `15.1 MB` Q8 SwiGLU experts during offline sleep cycles, swaps low-activity experts to NVMe SSD under a strict `120 MB` hot VRAM cap, and retains only `160 KB` layer-wise Shadow Router Rows in VRAM for zero-retriever routing.
 
 ## Table of contents
