@@ -12,10 +12,6 @@
 
 LocalSleep은 Google의 [*Language Models Need Sleep*](https://arxiv.org/abs/2606.03979) 수면 지속 학습을 단일 로컬 머신에서 동작하도록 재설계한 프로젝트입니다. 양자화 베이스 MoE(`Q8` / 네이티브 `Block-FP8`)를 VRAM에 동결해 두고, 새 지식은 수면 단계에서 `15.1 MB` Q8 SwiGLU 전문가로 통합한 뒤, 안 쓰는 전문가는 NVMe SSD로 축출하고 VRAM에는 `160 KB`짜리 Shadow Router Row만 남겨 외부 검색기 없이도 콜드 기억을 호출합니다.
 
-<p align="center">
-  <img src="assets/hero_sleep.jpg" width="100%" alt="LocalSleep 일러스트: M.2 NVMe SSD 위에서 잠든 로컬 모델과 빛나는 SSD 슬롯으로 스며드는 소형 MoE 전문가들">
-</p>
-
 ## 목차
 
 - [배경 및 핵심 설계](#배경-및-핵심-설계)

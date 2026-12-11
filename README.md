@@ -12,10 +12,6 @@
 
 LocalSleep brings Sleep-consolidated continual learning ([Behrouz et al., 2026](https://arxiv.org/abs/2606.03979)) to single-user local machines. It keeps a quantized base MoE (`Q8` or native `Block-FP8`) frozen in VRAM, consolidates new experiences into compact `15.1 MB` Q8 SwiGLU experts during offline sleep cycles, swaps low-activity experts to NVMe SSD under a strict `120 MB` hot VRAM cap, and retains only `160 KB` layer-wise Shadow Router Rows in VRAM for zero-retriever routing.
 
-<p align="center">
-  <img src="assets/hero_sleep.jpg" width="100%" alt="LocalSleep illustration: a quantized LLM resting on an M.2 NVMe SSD bed while compact consolidated MoE experts drift into glowing SSD memory slots">
-</p>
-
 ## Table of contents
 
 - [Why LocalSleep](#why-localsleep)
@@ -243,7 +239,7 @@ LocalSleep/
 ├── poc_dense_qwen3_8b/                # Initial Dense Qwen3-8B Proof-of-Concept (Paged LoRA + Query-NLL)
 ├── results/                           # Verified raw JSON logs backing every table & figure
 ├── scripts/generate_figures.py        # Reproduces all 4 PNG + PDF figures from results/*.json
-└── assets/                            # Banner SVG, hero illustration, and 4 publication figures
+└── assets/                            # Banner SVG and 4 publication figures
 ```
 
 ---
