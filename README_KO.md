@@ -1,40 +1,52 @@
-# LocalSleep (한국어 요약)
+<div align="center">
 
-**로컬 양자화 LLM에 평생 기억을 — 자는 동안 새 지식을 학습하고, 안 쓰는 전문가는 NVMe SSD(`15 MB` Q8)로 스왑해 VRAM을 $O(1)$로 고정합니다.**
+# 🌙 LocalSleep (한국어)
 
-> **[Full English Documentation & Reproduction Guide](README.md)**
+### **로컬 양자화 LLM에 평생 기억을 — VRAM 폭증 없이, 자는 동안 배우고 SSD로 스왑합니다.**
 
-**LocalSleep** (*Shadow-Row Native MoE Sleep with NVMe Virtual Memory*)은 Google Research의 *Language Models Need Sleep* ([arXiv:2606.03979](https://arxiv.org/abs/2606.03979))이 가진 **무한 $O(N)$ VRAM 증가 한계**를 해결하여, **단일 로컬 워크스테이션(AMD Strix Halo 128 GB, ROCm 7.1)의 양자화 초대형 MoE(`Qwen3-30B-A3B` Q8 / `Qwen4-35B-A3B-FP8`)에서 망각과 메모리 폭증 없이 수면 기반 지속 학습**을 구현·검증한 연구 코드 및 원시 실험 로그입니다.
+*새 지식은 `15 MB` Q8 전문가로 수면 학습 · 안 쓰는 기억은 NVMe SSD로 축출 · 필요할 때 `~30 ms` 만에 깨어나기*
 
----
+**[🇺🇸 English README (Full Benchmarks & Charts)](README.md)**
 
-## 핵심 기여 5가지
-
-1. **OS 가상 메모리형 NVMe SSD 전문가 페이징 ($O(1)$ Hot VRAM)**:
-   - 동결된 양자화 베이스 MoE(`Q8` `29.6 GB` / 네이티브 `FP8` `55.2 GB`)는 VRAM에 상주시키고, 수면 학습으로 생성된 `15.1 MB`(Q8) 전문가 중 활성도가 낮은 전문가는 NVMe SSD로 축출(Hot VRAM **`120 MB` 엄격 고정**).
-2. **VRAM 상주 Shadow Router Row (`160 KB/expert`, 384× 압축, 외부 검색기 0개)**:
-   - 축출된 Cold SSD 전문가까지 포함해 **단일 Prefill 통과로 1,000개 전문가를 `2.86 ms` (`78.2 MB` VRAM)에 스캔**.
-3. **Prefill 1회 페이징(`19–38 ms`) + 디코드 중 SSD I/O `0.00 MB`**:
-   - Strix Halo 실제 커널 `/proc/self/io` 및 `hwmon2` 20 Hz 전력 실측 결과, `L=256` 기준 **APU 에너지 증가 `+1.34%`**, 정적 토큰당 MoE SSD 오프로딩(SNU IEEE CAL 2025 / Edge0) 대비 **NVMe 읽기량 `4,079× ~ 7,342×` 절감**.
-4. **이중 직교성(Dual-Level Orthogonality) & Deep-Sleep Compaction (2→1 병합)**:
-   - 라우터 대조적 소급 리프레시(FFN 미수정) + `<0.5 ms` FFN Null-Space 직교성 손실로 OOD 붕괴(`Seq-SFT MMLU 0%`)를 완전히 차단하고, 콜드 전문가 2개를 1슬롯으로 병합해 스토리지 50% 절감 및 정확도 향상(`83.3% → 100.0%`).
-5. **3대 LLM 아키텍처 교차 실증 + `Qwen4-35B-A3B-FP8` 최초 검증**:
-   - **Dense (`Qwen3-8B`) → Pure MoE (`Qwen3-30B-A3B`) → 차세대 3:1 GatedDeltaNet 선형 어텐션 + Hyper-Connections + 20.5B N-gram `ple` (`Qwen4-35B-A3B-FP8`)**까지 무수정 이식.
-   - `Qwen4` 선형 어텐션 15층 단독 라우팅 **`30/30 (100%)`**, 공식 **110-OOD (`MMLU 100 + Gen 10`) 오작동 `0/110 (0.00%)`**, Hyper-Connection Null-Space 강화(`λ=24`)로 Dual-Cold Multi-Hop **`6/6 (100% strict)`** 달성.
+</div>
 
 ---
 
-## 주요 실험 결과 요약 (전체 원시 로그는 `results/` 참조)
+## 💡 왜 만들었나요? (3줄 요약)
 
-- **W1 (200-OOD + 최신 베이스라인 대결, `Qwen3-30B-A3B`, `max_hot=2/10`)**:
-  - `CaLLM`-Bounded Overwrite (No SSD): SQuAD `15.4%`, CLINC `42.5%` → **Ours: `50.0%` / `78.8%`**
-  - 동일 `1.0% (2/200)` OOD 오작동 기준 `LoRARetriever`(CLINC `28.8%`) 대비 **`+50.0%p` 파레토 지배**, 무학습 Raw-Prototype(`68.8%`) 대비 **`+10.0%p`**
-  - Q8 INT8 베이스(`-48.4%` VRAM): 18과목 **MMLU-150 `79.3%` (119/150) BF16과 완전 일치**
-- **W2 (3-Seed × 3종 도착 순서 순열, 완전 Zero-Test-Leakage 보정)**:
-  - Private **`91.11 ± 3.85%`** (정순 `93.3%` = 역순 `93.3%`), Routing **`93.33 ± 0.00%`**, OOD 오작동 **`1.00 ± 0.00 / 60`**, FFN 선택성 **`5.18 ± 0.12×`**, `GTT 64.08 GB` 전 시드 완전 고정
-- **W3 (하드웨어 NVMe I/O & APU 전력 실측)**:
-  - 디코드 중 NVMe 읽기 **`0.00 MB`**, `L=256` 에너지 오버헤드 **`+1.34%`**, 정적 MoE 대비 **`4,079×~7,342×`** I/O 절감
-- **W4 (`Qwen4-35B-A3B-FP8` 네이티브 FP8 실시간 학습)**:
-  - 단일 에피소드 **`100.0%` (30/30)**, 공식 **MMLU-100 `73.0%`** & **OOD 오작동 `0/110`**, Hyper-Connection `λ=24`로 Dual-Cold Multi-Hop **`4/6 → 6/6 (100% strict)`** 인과 입증
+1. **채팅창을 닫으면 로컬 LLM은 기억상실증에 걸립니다.** 컨텍스트에 넣었던 정보는 세션이 끝나면 사라집니다.
+2. **그냥 계속 파인튜닝(SFT)하면 뇌가 망가집니다.** `Qwen3-30B`와 `Qwen4-35B-FP8`에서 일반 순차 학습을 돌리자 공식 MMLU 점수가 **`70% → 0%`**로 그대로 증발했습니다.
+3. **기억마다 새 전문가를 붙이면** (Google [*Language Models Need Sleep*](https://arxiv.org/abs/2606.03979)) **VRAM이 무한정($O(N)$) 커져서 로컬 PC에서 터집니다.**
 
-자세한 실행 방법, 아키텍처 다이어그램, 4종 그래프 및 정직한 한계 분석은 [README.md](README.md)를 참조해 주세요.
+그래서 **뇌과학의 수면 통합**에 **OS의 가상 메모리(NVMe 스왑)**를 결합했습니다:
+- 양자화 베이스 모델(`Q8` / 네이티브 `Block-FP8`)은 **VRAM에 동결 고정**
+- 새로 배운 지식은 **`15.1 MB` Q8 SwiGLU 전문가**로 수면 증류 + 꿈꾸기(REM Dreaming)
+- 당장 안 쓰는 기억은 **NVMe SSD로 스왑 축출** (Hot VRAM **`120 MB` 엄격 고정!**)
+- 대신 VRAM에는 **`160 KB`짜리 초경량 포스트잇(Shadow Router Row)**만 남겨서, 기억의 90% 이상이 SSD에 잠들어 있어도 모델 스스로 *"아, 그거 내 SSD 14번 기억에 있어!"* 하고 `~30 ms` 만에 꺼내 씁니다.
+
+---
+
+## ⚡ 핵심 수치 한눈에 보기 (단일 AMD Strix Halo 128 GB 로컬 머신 실측)
+
+- 🧊 **Hot VRAM `120 MB` 완전 고정**: 24개 에피소드 연속 학습(`91.7%` SSD 축출) 내내 VRAM 증가 0, 라우팅 **`100.0%` (24/24)**, MMLU OOD 오작동 **`0/30`**.
+- 🗂️ **전문가 1,000개 스캔 = `78.2 MB` VRAM / `2.86 ms`**: 외부 벡터 DB 없이 모델 내부 포스트잇만으로 384배 압축 라우팅.
+- 💨 **디코드 중 NVMe 읽기 `0.00 MB` & 실측 에너지 증가 단 `+1.34%`**: Strix Halo `hwmon2` 20 Hz 전력계 + Linux `/proc/self/io` 실측 결과, 매 토큰 SSD를 읽는 정적 MoE 오프로딩(`Edge0` / SNU IEEE CAL 2025) 대비 **NVMe 읽기량 `4,079× ~ 7,342×` 절감**.
+- 🗜️ **로컬 양자화(`Q8` / `FP8`) 베이스 손실 `0.0%p`**: `Qwen3-30B` Q8(`29.6 GB`, `-48.4%` VRAM)에서 18과목 **MMLU-150 `79.3%` (119/150) BF16과 1문항 차이 없이 완전 일치**.
+- 🥊 **최신 베이스라인 정면 승부 (`200 OOD`, `max_hot=2/10`)**:
+  - `CaLLM` 식 덮어쓰기(No SSD)는 SQuAD `15.4%` / CLINC `42.5%`로 붕괴 → **LocalSleep `50.0%` / `78.8%`**
+  - 동일 `1.0% (2/200)` OOD 오작동 기준 `LoRARetriever`(CLINC `28.8%`) 대비 **`+50.0%p` 압도**, 무학습 Raw-Prototype(`68.8%`) 대비 **`+10.0%p`**
+  - **3-Seed × 3종 순서 순열(정순/교차/역순)** 검증: Private **`91.11 ± 3.85%`** (정순 `93.3%` = 역순 `93.3%`), Routing **`93.33 ± 0.00%`**
+- 🧬 **차세대 `Qwen4-35B-A3B-FP8` 최초 이식 (`55.2 GB` 네이티브 FP8 실시간 학습)**:
+  - 3:1 **GatedDeltaNet 선형 어텐션 15층 단독으로도 라우팅 `30/30 (100%)`** & **110-OOD (`MMLU 100 + Gen 10`) 오작동 `0/110 (0.00%)`**
+  - Hyper-Connections 잔차 간섭을 **3× FFN Null-Space 강화(`λ=24`)**로 해결해 **단일 `100.0% (30/30)` + Dual-Cold Multi-Hop `6/6 (100.0% strict)`** 달성!
+- 🧹 **Deep-Sleep 조각 모음 (`2 → 1` 병합)**: 쪼개진 콜드 SSD 기억 2개를 1슬롯(`15.1 MB`)으로 합쳐 용량 50% 절감 + 정확도 **`83.3% → 100.0%`** 상승.
+
+---
+
+## 🧪 솔직한 현재 한계 (Reality Check)
+
+- **원문 암기(RAG)와 대결이 아니라 보완 관계**: 처음 본 원문 SQuAD 1회 학습은 `50.0%` (구글 원논문 `48.9%` 상회) vs 원문 통째로 넣는 RAG `84.6%` (대신 입력 토큰 `3.7~8×` 폭증). **정확한 문서 검색은 RAG, 0-토큰 장기 습관·스킬·개인 지식은 LocalSleep** 조합이 정석입니다.
+- **자율 판단/지식 수정은 다음 단계**: 현재는 에피소드 경계를 수동 투입했으며, 일상 잡담 필터링과 기존 SSD 기억의 모순 수정(Belief Revision)이 다음 과제입니다.
+- **추론 속도**: 현재는 ROCm 순수 PyTorch 디퀀타이징 프로토타입이므로, 데일리 로컬 챗봇 속도를 내려면 `llama.cpp` / `vLLM` / 융합 HIP 커널에 `15.1 MB` Q8 전문가를 핫플러그하는 엔진 통합이 필요합니다.
+
+전체 그래프 4종, 상세 실험표, 실행 명령어 및 원시 JSON 로그는 **[영문 README.md](README.md)**에서 확인하실 수 있습니다.
