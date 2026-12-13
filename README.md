@@ -63,7 +63,7 @@ flowchart LR
 
 Across the upper MoE layers $l \in L$ (e.g., `layers[20..39]`), each Sleep Expert $k$ consists of a cold-swappable SwiGLU FFN $S_k^{(l)}$ (`15.1 MB` Q8 total on NVMe) and a tiny VRAM-resident **Shadow Router Row** $(\mathbf{p}_k^{(l)} \in \mathbb{R}^{d}, b_k^{(l)} \in [0.05, 0.85])$ (`160 KB` FP32 total across 20 layers):
 
-1. **Mean-Centered Shadow Gate (`Stage 1 Prefill Scan`)** — subtracts the calibrated neutral layer mean $\boldsymbol{\mu}_l$ to remove decoder anisotropy, then scores every Hot & Cold expert in one prefill pass ($\tau = 12.0$):
+1. **Mean Shadow Gate (`Stage 1 Prefill Scan`)** — subtracts the calibrated neutral layer mean $\boldsymbol{\mu}_l$ to remove decoder anisotropy, then scores every Hot & Cold expert in one prefill pass ($\tau = 12.0$):
 
    $$
    \hat{\mathbf{x}}_c^{(l)} = \frac{\mathbf{x}^{(l)} - \boldsymbol{\mu}_l}{\lVert \mathbf{x}^{(l)} - \boldsymbol{\mu}_l \rVert_2}, \qquad g_k^{(l)}(\mathbf{x}) = \sigma\left(\tau \left(\hat{\mathbf{x}}_c^{(l)} \cdot \frac{\mathbf{p}_k^{(l)}}{\lVert \mathbf{p}_k^{(l)} \rVert_2} - b_k^{(l)}\right)\right)
@@ -73,13 +73,13 @@ Across the upper MoE layers $l \in L$ (e.g., `layers[20..39]`), each Sleep Exper
    \mathrm{score}(k) = \frac{1}{|L|} \sum_{l \in L} \mathrm{TopKMean}_{t \in \mathrm{user}}\left(g_k^{(l)}(\mathbf{x}_t), 3\right), \qquad \mathcal{A}(q) = \mathrm{Top}_2\lbrace k \mid \mathrm{score}(k) \ge \theta_{\mathrm{gate}} \rbrace
    $$
 
-2. **FFN Null-Space Orthogonality Loss (`NREM / REM Sleep`)** — forces $S_k^{(l)}$ to behave as an exact zero residual outside its own domain ($\lambda = 24$ on `Qwen4-35B-FP8`), preventing cross-expert interference under Hyper-Connections:
+2. **FFN Null-Space (`NREM / REM Sleep`)** — forces $S_k^{(l)}$ to behave as an exact zero residual outside its own domain ($\lambda = 24$ on `Qwen4-35B-FP8`), preventing cross-expert interference under Hyper-Connections:
 
    $$
    \mathcal{L}_{\mathrm{null}}(k) = \lambda \cdot \frac{1}{|L|} \sum_{l \in L} \mathbb{E}_{\mathbf{x} \in \mathcal{X}_{\mathrm{neg}}}\left[\lVert S_k^{(l)}(\mathbf{x}) \rVert_2^2\right]
    $$
 
-3. **Zero-I/O Additive Multi-Hop Decode (`Stage 2`)** — pages in at most 2 active experts $\mathcal{A}(q)$ once at prefill and adds them directly into the frozen MoE residual stream (`0.00 MB` NVMe reads during decode):
+3. **Decode (`Stage 2`)** — pages in at most 2 active experts $\mathcal{A}(q)$ once at prefill and adds them directly into the frozen MoE residual stream (`0.00 MB` NVMe reads during decode):
 
    $$
    \mathbf{y}^{(l)} = \mathrm{BaseMoE}^{(l)}(\mathbf{x}) + \sum_{k \in \mathcal{A}(q)} S_k^{(l)}(\mathbf{x}), \qquad |\mathcal{A}(q)| \le 2
