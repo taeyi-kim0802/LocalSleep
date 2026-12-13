@@ -50,17 +50,17 @@ LocalSleep은 Google의 [*Language Models Need Sleep*](https://arxiv.org/abs/260
 
 상위 MoE 레이어 $l \in L$ (`layers[20..39]`)에서 각 Sleep 전문가 $k$는 NVMe로 스왑되는 SwiGLU FFN $S_k^{(l)}$(`15.1 MB` Q8)과 VRAM에 상시 상주하는 **Shadow Router Row** $(\mathbf{p}_k^{(l)} \in \mathbb{R}^{d},\; b_k^{(l)} \in [0.05, 0.85])$(`160 KB`)로 구성됩니다.
 
-1. **평균 중심화 Shadow 게이트 (`Stage 1 Prefill 스캔`)** — 일반 텍스트 평균 $\boldsymbol{\mu}_l$을 빼 디코더 이방성(anisotropy)을 제거한 뒤, 단 1회 Prefill로 모든 Hot/Cold 전문가를 채점합니다 ($\tau = 12.0$):
+1. **mean shadow gate (`Stage 1 Prefill 스캔`)** — 일반 텍스트 평균 $\boldsymbol{\mu}_l$을 빼 디코더 이방성(anisotropy)을 제거한 뒤, 단 1회 Prefill로 모든 Hot/Cold 전문가를 채점합니다 ($\tau = 12.0$):
 
 $$\hat{\mathbf{x}}_c^{(l)} = \frac{\mathbf{x}^{(l)} - \boldsymbol{\mu}_l}{\|\mathbf{x}^{(l)} - \boldsymbol{\mu}_l\|_2}, \qquad g_k^{(l)}(\mathbf{x}) = \sigma\!\left(\tau \left(\hat{\mathbf{x}}_c^{(l)} \cdot \frac{\mathbf{p}_k^{(l)}}{\|\mathbf{p}_k^{(l)}\|_2} - b_k^{(l)}\right)\right)$$
 
 $$\text{score}(k) = \frac{1}{|L|} \sum_{l \in L} \operatorname{TopKMean}_{t \in \text{user}}\!\left(g_k^{(l)}(\mathbf{x}_t),\; 3\right), \qquad \mathcal{A}(q) = \operatorname{Top}_2\!\left\{k \mid \text{score}(k) \ge \theta_{\text{gate}}\right\}$$
 
-2. **FFN Null-Space 직교성 손실 (`NREM / REM Sleep`)** — 담당 도메인 밖의 입력($\mathcal{X}_{\text{neg}}$)에서 $S_k^{(l)}$의 출력을 0으로 눌러 OOD 및 Multi-Hop 간섭을 차단합니다 (`Qwen4-35B-FP8` 기준 $\lambda = 24$):
+2. **FFN Null-Space (`NREM / REM Sleep`)** — 담당 도메인 밖의 입력($\mathcal{X}_{\text{neg}}$)에서 $S_k^{(l)}$의 출력을 0으로 눌러 OOD 및 Multi-Hop 간섭을 차단합니다 (`Qwen4-35B-FP8` 기준 $\lambda = 24$):
 
 $$\mathcal{L}_{\text{null}}(k) = \lambda \cdot \frac{1}{|L|} \sum_{l \in L} \mathbb{E}_{\mathbf{x} \in \mathcal{X}_{\text{neg}}}\!\left[\left\|S_k^{(l)}(\mathbf{x})\right\|_2^2\right]$$
 
-3. **Zero-I/O 가산 결합 디코드 (`Stage 2`)** — 선택된 최대 2개 전문가 $\mathcal{A}(q)$만 Prefill 시점에 1회 로드한 뒤 동결된 베이스 MoE 출력에 직접 더해 디코드 중 SSD 읽기를 `0.00 MB`로 유지합니다:
+3. **Decode (`Stage 2`)** — 선택된 최대 2개 전문가 $\mathcal{A}(q)$만 Prefill 시점에 1회 로드한 뒤 동결된 베이스 MoE 출력에 직접 더해 디코드 중 SSD 읽기를 `0.00 MB`로 유지합니다:
 
 $$\mathbf{y}^{(l)} = \operatorname{BaseMoE}^{(l)}(\mathbf{x}) + \sum_{k \in \mathcal{A}(q)} S_k^{(l)}(\mathbf{x}), \qquad |\mathcal{A}(q)| \le 2$$
 
