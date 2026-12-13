@@ -23,6 +23,7 @@ LocalSleep brings Sleep-consolidated continual learning ([Behrouz et al., 2026](
 - [Quick start](#quick-start)
 - [Limitations](#limitations)
 - [Repository layout](#repository-layout)
+- [Qwen4 Production Implementation](#qwen4-production-implementation)
 - [References](#references)
 
 ---
@@ -235,12 +236,65 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 ```text
 LocalSleep/
+├── localsleep/                        # Production Qwen4-35B-FP8 runtime, Triton/HIP kernels, daemon, Web UI
+│   ├── qwen4_kernels.py               # Autograd-safe ROCm Triton FP8/GQA kernels + zero-recapture HIP Graph
+│   ├── runtime.py                     # ProductionQwen4Controller (Shadow scan, thinking split, 4K rollover)
+│   ├── memory_store.py                # Persistent SQLite Wake/Expert registry, chunker & Day-0 working memory
+│   ├── wake_sleep_daemon.py           # Autonomous Idle/Manual Sleep v2, Belief Revision, Compaction & Archive
+│   ├── server.py                      # aiohttp server (:8737) — Web Console, OpenAI /v1 API, /api/ingest, /metrics
+│   └── ui/index.html                  # Real-time Console (Markdown, Thinking effort, Long-doc Ingest, Page Table)
 ├── src/                               # Core engine (shadow_moe, sleep engines, Qwen4 FP8 adapter, datasets)
 ├── experiments/                       # Reproducible benchmark runners (Phase 1.5, Step 1-3, W1-W4)
 ├── poc_dense_qwen3_8b/                # Initial Dense Qwen3-8B Proof-of-Concept (Paged LoRA + Query-NLL)
 ├── results/                           # Verified raw JSON logs backing every table & figure
-├── scripts/generate_figures.py        # Reproduces all 4 PNG + PDF figures from results/*.json
+├── scripts/
+│   ├── serve_localsleep.py            # Production server CLI entrypoint
+│   ├── verify_localsleep.py           # 7-step live E2E production verification suite
+│   └── generate_figures.py            # Reproduces all 4 PNG + PDF figures from results/*.json
 └── assets/                            # Banner SVG and 4 publication figures
+```
+
+---
+
+## Qwen4 Production Implementation
+
+Beyond the research benchmarks above, [`localsleep/`](localsleep/) packages **Qwen4-35B-A3B-FP8** into a single-machine daily-driver serving runtime with real-time Triton/HIP decoding, autonomous Wake–Sleep consolidation, an OpenAI-compatible API, an interactive Web Console, and **fixed-4K KV ultra-long context handling** via Sleep memory.
+
+### Architecture & Key Capabilities
+
+| Component | Implementation |
+|---|---|
+| **Fast ROCm Decode Engine** ([`qwen4_kernels.py`](localsleep/qwen4_kernels.py)) | Autograd-safe Triton Block-FP8 MoE + 2-stage **Sparse GQA Flash-Decoding** + pre-allocated dual Sleep slots controlled by a GPU `slot_scales` tensor (`Base-Only ↔ 1 Expert ↔ 2 Experts` with **zero HIP `CUDAGraph` recapture**). Sustains `15.2–16.0 tok/s` at `57.6 GB` GTT (`ctx=4096`). |
+| **Autonomous Wake–Sleep Daemon** ([`wake_sleep_daemon.py`](localsleep/wake_sleep_daemon.py)) | Value-gated Wake capture (`Query-NLL` surprise + explicit memory cues), immediate Day-0 working-memory bridge prior to sleep, background idle/manual **Sleep v2** (`λ = 24`), **Belief Revision** (`POST /api/experts/{eid}/revise`), **2→1 Deep-Sleep Compaction**, and zero-deletion **Forget** (moves `.safetensors` to `_archive/`). |
+| **Fixed-4K Ultra-Long Context** ([`runtime.py`](localsleep/runtime.py), [`memory_store.py`](localsleep/memory_store.py)) | Keeps `StaticCache(max_cache_len=4096)` and HIP Graph untouched while supporting arbitrarily long inputs via: **(1) Chunked Document/File Ingest (`POST /api/ingest`)** splitting long text/files into natural `~2,200`-char overlapping chunks with sibling-aware Shadow Router refresh; and **(2) Automatic 4K Conversation Rollover** archiving evicted oldest turns into `wake_episodes` (`sha1`-deduplicated) for immediate Day-0 recall and offline Sleep consolidation. |
+| **Thinking Control & Web Console** ([`server.py`](localsleep/server.py), [`ui/index.html`](localsleep/ui/index.html)) | Supports Qwen4 `reasoning_effort` (`off` / `low` / `high` / `xhigh`), exact `</think>` token-ID stream separation (`reasoning_content` vs. `content`), up to `3584` output tokens (default `2048`), XSS-safe Markdown + collapsible `<details>` thinking UI, OpenAI `/v1/chat/completions`, and Prometheus `/metrics`. |
+
+### Live Production Verification (AMD Strix Halo `gfx1151`, `ctx=4096`)
+
+| Verification Check | Observed Result |
+|---|---|
+| **Decode & Markdown Completion** (`off` / `low` / `high`, `max_tokens=2048`) | `15.98 tok/s`, exact `</think>` split (`reasoning_content` vs. `content`), `finish_reason=stop` with intact tables & fenced code blocks |
+| **7-Step Service E2E** ([`scripts/verify_localsleep.py`](scripts/verify_localsleep.py)) | `7/7 PASS` — Day-0 pre-sleep recall → Sleep v2 (`15.1 MB` Q8, `Sel=5.10×`) → Shadow recall (`0.9368`) → Belief Revision (`Sel=4.50×`) → Clean `_archive/` forget |
+| **4K Conversation Overflow Rollover** | Multi-turn history exceeding `4K` rolled `8` oldest turns into Wake buffer (`prompt_tokens=2998 < 4096`), immediately recalled Turn-1 facts on the same turn, `0` duplicates on repeat turns |
+| **Chunked Long-Doc Ingest → Cold NVMe Recall** | `6,428`-char spec (`4` chunks) recalled immediately via Day-0 before Sleep; after Sleep consolidation (`day0=0`), Cold NVMe swap (`37.96 ms`, `15.15 tok/s`) recalled Part 4 (`score=0.7423 > gate=0.386`) while keeping OOD at `0.057–0.097` (`base_ood`, `0` faults) |
+
+### Running the Production Server
+
+```bash
+# 1. Start the LocalSleep server (:8737) with Web Console + OpenAI /v1 API
+python scripts/serve_localsleep.py \
+  --model-path "${QWEN4_MODEL_PATH:-Qwen/Qwen4-35B-A3B-FP8}" \
+  --state-dir ./localsleep_state \
+  --port 8737 \
+  --max-cache-len 4096 \
+  --max-hot-experts 2 \
+  --idle-minutes 15
+
+# 2. Open the interactive Web Console
+#    http://127.0.0.1:8737/
+
+# 3. Run the 7-step live E2E verification suite
+python scripts/verify_localsleep.py --base-url http://127.0.0.1:8737
 ```
 
 ---

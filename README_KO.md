@@ -21,6 +21,7 @@ LocalSleep은 Google의 [*Language Models Need Sleep*](https://arxiv.org/abs/260
 - [상세 실험 수치](#상세-실험-수치)
 - [빠른 실행](#빠른-실행)
 - [한계점 및 향후 과제](#한계점-및-향후-과제)
+- [Qwen4 실전 구현](#qwen4-실전-구현)
 
 ---
 
@@ -145,3 +146,46 @@ python scripts/generate_figures.py
 - **자율 경계 분할 및 지식 수정**: 현재는 에피소드 단위를 수동으로 투입했습니다. 대화 스트림 자동 필터링과 기존 Cold 전문가의 모순 갱신(Belief Revision)은 향후 과제입니다.
 - **실전 서빙 속도**: 현재는 순수 PyTorch 디퀀타이징 및 참조 구현 기반이므로, 일상 서빙 속도를 내려면 `llama.cpp` / `vLLM` / 융합 HIP 커널에 `15.1 MB` Q8 전문가와 `160 KB` Shadow Row를 통합해야 합니다.
 - **Compaction 중복 탐지**: 소급 리프레시 이후 판별 행($\mathbf{r}_m$)은 직교화되므로 Zero-I/O 중복 탐지를 위해 원시 중심점($\mathbf{c}_m$, `4 KB`)을 함께 저장하는 설계가 필요합니다.
+
+---
+
+## Qwen4 실전 구현
+
+위 연구 벤치마크를 바탕으로, [`localsleep/`](localsleep/) 패키지에 **Qwen4-35B-A3B-FP8 실사용 서빙 서버**를 구현했습니다. ROCm Triton/HIP 가속, 자율 Wake–Sleep 데몬, OpenAI 호환 API, 실시간 웹 콘솔, 그리고 **KV 캐시를 `4K`로 고정한 상태의 초장문 컨텍스트 처리**까지 단일 로컬 머신에서 동작합니다.
+
+### 주요 구성 요소
+
+| 구성 요소 | 실전 구현 내용 |
+|---|---|
+| **ROCm 고속 디코드 엔진** ([`qwen4_kernels.py`](localsleep/qwen4_kernels.py)) | Autograd-safe Triton Block-FP8 MoE + 2단계 **Sparse GQA Flash-Decoding** + GPU `slot_scales` 기반 고정 Dual Sleep 슬롯(`Base-Only ↔ 1 전문가 ↔ 2 전문가` 전환 시 **HIP `CUDAGraph` 재캡처 0회**). `ctx=4096`, `GTT 57.6 GB`에서 `15.2~16.0 tok/s` 유지. |
+| **자율 Wake–Sleep 데몬** ([`wake_sleep_daemon.py`](localsleep/wake_sleep_daemon.py)) | `Query-NLL` surprise 및 기억 지시어 기반 자동 Wake 수집, 수면 전 즉시 회상을 위한 Day-0 작업 기억 브리지, 유휴/수동 **Sleep v2**(`λ = 24`), **기억 수정(Belief Revision)**, **2→1 Deep-Sleep 압축**, 파일 무삭제 **망각(Forget → `_archive/` 이동)** 지원. |
+| **고정 `4K` 초장문 컨텍스트** ([`runtime.py`](localsleep/runtime.py), [`memory_store.py`](localsleep/memory_store.py)) | `StaticCache(4096)`과 HIP Graph를 확장하지 않고 초장문을 처리합니다: **(1) 초장문 문서·파일 청크 학습(`POST /api/ingest`)**으로 긴 텍스트/파일을 자연 청크(`~2,200자`, 오버랩 160자)로 분할해 형제 청크 상호 억제 없는 Shadow Router로 영구 응고, **(2) 대화 `4K` 자동 롤오버**로 컨텍스트 초과 시 가장 오래된 턴을 `sha1` 중복 제거 후 Wake 버퍼로 자동 이관해 동일 턴 즉시 회상 및 수면 응고. |
+| **Thinking 제어 & 웹 콘솔** ([`server.py`](localsleep/server.py), [`ui/index.html`](localsleep/ui/index.html)) | Qwen4 `reasoning_effort`(`off` / `low` / `high` / `xhigh`), `</think>` 토큰 ID 기반 정확한 스트리밍 분리(`reasoning_content` / `content`), 출력 최대 `3584 tok`(기본 `2048`), XSS-safe 마크다운 표·코드 블록 및 접이식 `<details>` 생각 과정 UI, OpenAI `/v1/chat/completions`, Prometheus `/metrics` 제공. |
+
+### 실장비 End-to-End 검증 결과 (AMD Strix Halo `gfx1151`, `ctx=4096`)
+
+| 검증 항목 | 실측 결과 |
+|---|---|
+| **Thinking 강도별 분리 & 마크다운 완결** (`off` / `low` / `high`, `max_tokens=2048`) | `15.98 tok/s`, `</think>` 경계 100% 분리, 표·코드 블록 끊김 없이 `finish_reason=stop` 완료 |
+| **7단계 프로덕션 E2E** ([`scripts/verify_localsleep.py`](scripts/verify_localsleep.py)) | `7/7 PASS` — Day-0 즉시 회상 → Sleep v2(`15.1 MB` Q8, `Sel=5.10×`) → Shadow 회상(`0.9368`) → Belief Revision(`Sel=4.50×`) → `_archive/` 무삭제 정리 |
+| **`4K` 대화 초과 자동 롤오버 & 중복 방지** | `4K` 초과 멀티턴 대화 시 오래된 `8`개 메시지 자동 롤오버(`prompt_tokens=2998 < 4096`), 첫 턴 사실 동일 턴 즉시 회상, 재전송 시 신규 중복 `0`건 |
+| **초장문 청크 수집 → Cold NVMe 스왑 회상** | `6,428자` 문서(4청크) Sleep 전 Day-0 즉시 회상, Sleep 응고 후 `day0=0` 상태에서 Cold NVMe 페이지 폴트(`37.96 ms`, `15.15 tok/s`)로 Part 4 회상(`score=0.7423 > gate=0.386`), OOD `0.057~0.097`(`base_ood`, 폴트 `0`) |
+
+### 실전 서버 실행
+
+```bash
+# 1. LocalSleep 실전 서버 실행 (:8737 — 웹 콘솔 + OpenAI /v1 API)
+python scripts/serve_localsleep.py \
+  --model-path "${QWEN4_MODEL_PATH:-Qwen/Qwen4-35B-A3B-FP8}" \
+  --state-dir ./localsleep_state \
+  --port 8737 \
+  --max-cache-len 4096 \
+  --max-hot-experts 2 \
+  --idle-minutes 15
+
+# 2. 브라우저에서 실시간 콘솔 접속
+#    http://127.0.0.1:8737/
+
+# 3. 7단계 라이브 E2E 검증 실행
+python scripts/verify_localsleep.py --base-url http://127.0.0.1:8737
+```

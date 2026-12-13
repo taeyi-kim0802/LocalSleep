@@ -16,7 +16,7 @@ Upgrades over Phase 1:
 
 import random
 import time
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import torch
 import torch.nn.functional as F
@@ -154,19 +154,27 @@ def retroactive_shadow_refresh(
     steps: int = 50,
     lr: float = 1e-2,
     verbose: bool = True,
+    domain_groups: Optional[Dict[str, str]] = None,
 ) -> float:
     """
     Refresh ALL registered Shadow Router Rows (160KB/expert, ZERO FFN weights touched!)
-    so older episodes also suppress newly consolidated episodes -> eliminates Asymmetric Drift!
+    so older episodes also suppress newly consolidated unrelated episodes -> eliminates Asymmetric Drift
+    while avoiding contrastive self-cancellation between sibling chunks of the same long document!
     """
     torch.cuda.synchronize()
     t0 = time.perf_counter()
     all_eids = list(ep_pos_ctr.keys())
 
     for target_eid in all_eids:
+        t_grp = domain_groups.get(target_eid, "") if domain_groups else ""
+        other_eids = [
+            o
+            for o in all_eids
+            if o != target_eid and (not t_grp or (domain_groups.get(o, "") if domain_groups else "") != t_grp)
+        ]
         neg_for_ep = {
             lidx: torch.cat(
-                [base_neg_ctr[lidx]] + [ep_pos_ctr[o][lidx] for o in all_eids if o != target_eid],
+                [base_neg_ctr[lidx]] + [ep_pos_ctr[o][lidx] for o in other_eids],
                 dim=0,
             )
             for lidx in ctrl.blocks

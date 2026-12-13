@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalSleep · Qwen4-35B-FP8 Autonomous Sleep Console</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #111824;
+    --card: #151e2e;
+    --card-2: #0d131d;
+    --border: #233047;
+    --text: #e6edf3;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --indigo: #818cf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --teal: #14b8a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .shell { max-width: 1380px; width: 100%; margin: 0 auto; padding: 16px 20px 28px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Header & Telemetry Strip */
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand h1 { font-size: 1.18rem; font-weight: 700; letter-spacing: -0.01em; }
+  .pill {
+    font-size: 0.76rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: #1a2436; color: var(--muted);
+    font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pill.live { background: rgba(34,197,94,0.14); color: var(--green); border-color: rgba(34,197,94,0.35); }
+  .pill.sleep { background: rgba(129,140,248,0.16); color: var(--indigo); border-color: rgba(129,140,248,0.45); }
+  .pill.hot { background: rgba(245,158,11,0.14); color: var(--amber); border-color: rgba(245,158,11,0.4); }
+  .pill.cold { background: rgba(56,189,248,0.14); color: var(--accent); border-color: rgba(56,189,248,0.35); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+  .telemetry-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px;
+  }
+  .stat-lbl { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Tabs */
+  .tabs-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 8px; background: var(--panel); padding: 5px; border-radius: 11px; border: 1px solid var(--border); }
+  .tab-btn {
+    border: none; background: transparent; color: var(--muted); font-size: 0.88rem; font-weight: 600;
+    padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+  }
+  .tab-btn.active { background: #1e2a3e; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+
+  .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button.btn {
+    border: 1px solid var(--border); background: #1a2436; color: var(--text); font-size: 0.83rem; font-weight: 600;
+    padding: 8px 14px; border-radius: 9px; cursor: pointer; transition: 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  button.btn:hover:not(:disabled) { border-color: var(--accent); background: #1f2c42; }
+  button.btn.primary { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+  button.btn.primary:hover:not(:disabled) { background: #2563eb; }
+  button.btn.sleep-btn { background: #4338ca; border-color: #6366f1; color: #fff; }
+  button.btn.sleep-btn:hover:not(:disabled) { background: #4f46e5; }
+  button.btn.danger { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .tab-pane { display: none; flex-direction: column; gap: 14px; flex: 1; }
+  .tab-pane.active { display: flex; }
+
+  /* Chat Layout */
+  .chat-grid { display: grid; grid-template-columns: 1fr 340px; gap: 14px; flex: 1; min-height: 540px; }
+  @media (max-width: 980px) { .chat-grid { grid-template-columns: 1fr; } }
+  .chat-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 13px;
+    display: flex; flex-direction: column; overflow: hidden; height: 640px;
+  }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg {
+    max-width: 88%; padding: 11px 14px; border-radius: 12px; line-height: 1.54; font-size: 0.92rem; word-break: break-word;
+  }
+  .msg.user { align-self: flex-end; background: #1d3557; border: 1px solid #2b4c7e; white-space: pre-wrap; }
+  .msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
+  .msg.assistant .md-body { line-height: 1.6; }
+  .msg.assistant .md-body p { margin: 0 0 8px; }
+  .msg.assistant .md-body p:last-child { margin-bottom: 0; }
+  .msg.assistant .md-body h1, .msg.assistant .md-body h2, .msg.assistant .md-body h3, .msg.assistant .md-body h4 {
+    margin: 12px 0 6px; font-weight: 700; line-height: 1.32; color: #f8fafc;
+  }
+  .msg.assistant .md-body h1 { font-size: 1.14rem; }
+  .msg.assistant .md-body h2 { font-size: 1.05rem; }
+  .msg.assistant .md-body h3 { font-size: 0.97rem; }
+  .msg.assistant .md-body ul, .msg.assistant .md-body ol { margin: 6px 0 8px 20px; }
+  .msg.assistant .md-body li { margin: 3px 0; }
+  .msg.assistant .md-body blockquote {
+    border-left: 3px solid var(--accent); padding: 5px 11px; margin: 8px 0;
+    color: #cbd5e1; background: rgba(56,189,248,0.07); border-radius: 0 7px 7px 0;
+  }
+  .msg.assistant .md-body pre {
+    background: #070b12; border: 1px solid #223047; border-radius: 8px; padding: 10px 12px;
+    overflow-x: auto; margin: 8px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem; line-height: 1.48; color: #e2e8f0; white-space: pre;
+  }
+  .msg.assistant .md-body code {
+    background: rgba(148,163,184,0.16); padding: 1px 5px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em;
+  }
+  .msg.assistant .md-body pre code { background: transparent; padding: 0; font-size: inherit; }
+  .msg.assistant .md-body .md-tbl-wrap { overflow-x: auto; margin: 8px 0; border: 1px solid #223047; border-radius: 8px; background: var(--card-2); }
+  .msg.assistant .md-body table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .msg.assistant .md-body th { background: #131c2c; color: #cbd5e1; padding: 7px 10px; border-bottom: 1px solid #25344d; text-align: left; }
+  .msg.assistant .md-body td { padding: 7px 10px; border-bottom: 1px solid #1b2538; }
+  .msg.assistant .md-body tr:last-child td { border-bottom: none; }
+  .msg.assistant .md-body hr { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+
+  details.think-box {
+    margin-bottom: 10px; border: 1px solid rgba(129,140,248,0.34); border-radius: 9px;
+    background: rgba(12, 18, 32, 0.78); overflow: hidden;
+  }
+  details.think-box > summary {
+    list-style: none; cursor: pointer; padding: 7px 10px; font-size: 0.79rem; font-weight: 600;
+    color: #a5b4fc; display: flex; align-items: center; gap: 6px; user-select: none;
+  }
+  details.think-box > summary::-webkit-details-marker { display: none; }
+  details.think-box > summary::before { content: "▸"; display: inline-block; transition: rotate 0.18s; }
+  details.think-box[open] > summary::before { rotate: 90deg; }
+  details.think-box .think-body {
+    padding: 8px 11px 10px; border-top: 1px solid rgba(129,140,248,0.18);
+    font-size: 0.81rem; color: #94a3b8; white-space: pre-wrap; line-height: 1.48;
+    max-height: 260px; overflow-y: auto;
+  }
+  details.think-box::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+  details.think-box:not([open])::details-content { block-size: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    details.think-box::details-content {
+      transition: block-size 0.22s ease, content-visibility 0.22s ease allow-discrete;
+    }
+  }
+  .pill.teal { background: rgba(20,184,166,0.15); color: #5eead4; border-color: rgba(20,184,166,0.4); }
+  .msg-meta {
+    margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 0.75rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .chat-composer {
+    border-top: 1px solid var(--border); padding: 12px; background: var(--card-2); display: flex; flex-direction: column; gap: 8px;
+  }
+  .composer-row { display: flex; gap: 8px; }
+  textarea, input[type="text"], input[type="number"], select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 12px; font-family: inherit; font-size: 0.9rem; outline: none;
+  }
+  textarea:focus, input:focus { border-color: var(--accent); }
+  .composer-row textarea { flex: 1; resize: none; height: 54px; }
+  .composer-opts { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+  .chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  /* Side Trace Panel */
+  .side-panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 14px;
+    display: flex; flex-direction: column; gap: 12px; max-height: 640px; overflow-y: auto;
+  }
+  .sec-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+  .gate-row { display: flex; flex-direction: column; gap: 4px; background: var(--card-2); border: 1px solid #1b2638; border-radius: 9px; padding: 8px 10px; }
+  .gate-head { display: flex; justify-content: space-between; font-size: 0.8rem; }
+  .bar-bg { height: 7px; background: #1c2638; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--accent)); border-radius: 999px; }
+
+  /* Tables & Cards */
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 16px; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  .tbl-wrap { overflow-x: auto; border: 1px solid #1d283b; border-radius: 10px; background: var(--card-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+  th { text-align: left; padding: 9px 11px; color: var(--muted); background: #131b29; border-bottom: 1px solid #1d283b; font-weight: 600; }
+  td { padding: 9px 11px; border-bottom: 1px solid #172030; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  .log-box {
+    background: #070a10; border: 1px solid #1c2638; border-radius: 10px; padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem;
+    color: #cbd5e1; max-height: 240px; overflow-y: auto; white-space: pre-wrap; line-height: 1.45;
+  }
+
+  /* Modal */
+  dialog {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; width: min(620px, 92vw); margin: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+  }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop {
+    background: rgba(5, 8, 14, 0.75); backdrop-filter: blur(3px);
+    overflow: hidden; overscroll-behavior: contain;
+  }
+  .dlg-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+  .form-col { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .form-lbl { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <h1>LocalSleep Console</h1>
+      <span class="pill live" id="srv-pill"><span class="dot"></span><span id="srv-state">READY</span></span>
+      <span class="pill cold" id="model-pill">Qwen4-35B-A3B-FP8</span>
+    </div>
+    <div class="actions-row">
+      <button class="btn" onclick="openIngestModal()">+ 초장문 문서 학습</button>
+      <button class="btn" onclick="openTeachModal()">+ 기억 직접 학습</button>
+      <button class="btn sleep-btn" id="sleep-now-btn" onclick="triggerSleep()">지금 Sleep 실행</button>
+      <button class="btn" onclick="refreshAll()">새로고침</button>
+    </div>
+  </header>
+
+  <section class="telemetry-bar">
+    <div class="stat-card">
+      <div class="stat-lbl">GPU GTT Memory</div>
+      <div class="stat-val" id="st-gtt">-</div>
+      <div class="stat-sub" id="st-gtt-sub">Cap 129.9 GB</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">Decode Speed</div>
+      <div class="stat-val" id="st-tps">-</div>
+      <div class="stat-sub" id="st-tps-sub">Triton Block-FP8 + HIP Graph</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">NVMe Cold Pool</div>
+      <div class="stat-val" id="st-ssd">-</div>
+      <div class="stat-sub" id="st-hot-sub">Hot Cap: - / -</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">Shadow Rows (VRAM)</div>
+      <div class="stat-val" id="st-shadow">-</div>
+      <div class="stat-sub" id="st-fault-sub">Hits - / Faults -</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">Wake Buffer &amp; Auto-Sleep</div>
+      <div class="stat-val" id="st-wake">-</div>
+      <div class="stat-sub" id="st-idle-sub">Idle countdown: -</div>
+    </div>
+  </section>
+
+  <div class="tabs-row">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="chat" onclick="switchTab('chat')">실시간 대화 &amp; 라우팅 추적</button>
+      <button class="tab-btn" data-tab="experts" onclick="switchTab('experts')">NVMe 전문가 &amp; 기억 관리</button>
+      <button class="tab-btn" data-tab="wake" onclick="switchTab('wake')">Wake 수집 버퍼 &amp; Sleep 데몬</button>
+    </div>
+    <div class="actions-row" style="font-size:0.8rem; color:var(--muted);">
+      <span>OpenAI API: <code>:8737/v1</code> · Router: <code>:8731</code></span>
+    </div>
+  </div>
+
+  <!-- TAB 1: CHAT -->
+  <section id="tab-chat" class="tab-pane active">
+    <div class="chat-grid">
+      <div class="chat-box">
+        <div class="chat-messages" id="chat-log">
+          <div class="msg assistant"><div class="md-body"><p>안녕하세요! <strong>Qwen4-35B-A3B-FP8 LocalSleep</strong> 실사용 콘솔입니다.</p><p>고정 <code>4K</code> KV 캐시 위에서 대화가 길어지면 오래된 턴이 자동으로 <strong>Sleep 버퍼로 롤오버</strong>되며, 상단의 <strong>+ 초장문 문서 학습</strong> 버튼으로 긴 텍스트·파일도 청크 단위로 15.1 MB Q8 NVMe 전문가에 영구 응고할 수 있습니다.</p></div></div>
+        </div>
+        <div class="chat-composer">
+          <div class="composer-row">
+            <textarea id="chat-input" placeholder="질문이나 기억시킬 정보를 입력하세요 (Shift+Enter 줄바꿈, Enter 전송)..."></textarea>
+            <button class="btn primary" id="send-btn" onclick="sendChat()">전송</button>
+          </div>
+          <div class="composer-opts">
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+              <label class="chk"><input type="checkbox" id="opt-wake-capture" checked> Wake 자동 수집 · 4K 롤오버</label>
+              <label class="chk"><input type="checkbox" id="opt-day0-bridge" checked> Sleep 전 임시 기억(RAG)</label>
+              <label class="chk">Thinking:
+                <select id="opt-effort" style="padding:3px 7px; font-size:0.78rem;">
+                  <option value="off" selected>Off (빠름)</option>
+                  <option value="low">Low</option>
+                  <option value="high">High</option>
+                  <option value="xhigh">XHigh</option>
+                </select>
+              </label>
+              <label class="chk">최대 출력:
+                <select id="opt-max-tokens" style="padding:3px 7px; font-size:0.78rem;">
+                  <option value="1024">1024 tok</option>
+                  <option value="2048" selected>2048 tok</option>
+                  <option value="3072">3072 tok</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn" style="padding:4px 10px; font-size:0.76rem;" onclick="clearChat()">대화 비우기</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="sec-title">최근 추론 Prefill Shadow Trace</div>
+        <div id="trace-summary" style="font-size:0.82rem; color:var(--muted); line-height:1.45;">
+          첫 대화를 보내면 Layer 20..39 Shadow Router 스캔 결과와 Cold NVMe 스왑 지연 시간이 여기에 표시됩니다.
+        </div>
+        <div id="trace-bars" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div class="sec-title" style="margin-top:8px;">현재 Hot VRAM 슬롯</div>
+        <div id="hot-slots-box" style="display:flex; flex-direction:column; gap:6px; font-size:0.82rem;"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: EXPERTS / MEMORY MANAGER -->
+  <section id="tab-experts" class="tab-pane">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 style="font-size:1rem;">NVMe SSD Page Table &amp; Consolidated Experts</h2>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">HOT 슬롯(상한 유지)과 COLD_SSD 전문가(15.1 MB Q8)를 실시간 관리·수정·고정·망각(아카이브)할 수 있습니다.</p>
+        </div>
+        <div class="actions-row">
+          <button class="btn" onclick="openIngestModal()">+ 초장문 문서 학습</button>
+          <button class="btn" onclick="openCompactModal()">2 → 1 전문가 압축 (Compact)</button>
+          <button class="btn primary" onclick="openTeachModal()">+ 새 지식 학습</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Expert ID</th>
+              <th>상태</th>
+              <th>도메인 &amp; 요약</th>
+              <th>Q8 크기</th>
+              <th>Hits / Faults</th>
+              <th>최근 Cold</th>
+              <th>Selectivity</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="experts-tbody">
+            <tr><td colspan="8" style="color:var(--muted);">로딩 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: WAKE BUFFER & SLEEP DAEMON -->
+  <section id="tab-wake" class="tab-pane">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 style="font-size:1rem;">자율 Sleep 데몬 설정 &amp; 수면 제어</h2>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">대화 중 포착된 기억을 유휴 시간에 자동으로 Sleep v2 + Retroactive Shadow Refresh로 응고합니다.</p>
+        </div>
+        <div class="actions-row">
+          <label class="chk" style="font-size:0.83rem;">
+            <input type="checkbox" id="cfg-auto-sleep" onchange="updateDaemonConfig()"> 유휴 자동 Sleep 활성
+          </label>
+          <label style="font-size:0.82rem; color:var(--muted);">
+            유휴 대기(분):
+            <input type="number" id="cfg-idle-min" min="1" max="1440" value="15" style="width:70px; padding:5px 8px;" onchange="updateDaemonConfig()">
+          </label>
+          <button class="btn sleep-btn" onclick="triggerSleep()">지금 Sleep 실행</button>
+        </div>
+      </div>
+      <div class="log-box" id="sleep-live-log">Sleep 데몬 대기 중...</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 style="font-size:0.96rem;">Wake 수집 버퍼 (Pending / Consolidated)</h2>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>상태</th>
+              <th>점수 / Surprise</th>
+              <th>도메인 힌트 &amp; 사유</th>
+              <th>수집된 내용 요약</th>
+              <th>작업</th>
+            </tr>
+          </thead>
+          <tbody id="wake-tbody">
+            <tr><td colspan="5" style="color:var(--muted);">로딩 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 style="font-size:0.96rem;">최근 Sleep 실행 이력</h2>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Run ID</th>
+              <th>트리거</th>
+              <th>상태</th>
+              <th>처리/생성/수정</th>
+              <th>소요 시간</th>
+              <th>요약</th>
+            </tr>
+          </thead>
+          <tbody id="runs-tbody">
+            <tr><td colspan="6" style="color:var(--muted);">이력 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal: Ultra-Long Document Chunked Ingest (Fixed 4K KV) -->
+<dialog id="ingest-modal" closedby="any" aria-labelledby="ingest-title">
+  <h1 id="ingest-title" class="dlg-title">초장문 문서 / 파일 학습 (고정 4K KV · Sleep 청크 응고)</h1>
+  <p style="font-size:0.8rem; color:var(--muted); margin-top:5px; line-height:1.45;">
+    KV 캐시를 4096 이상 확장하지 않고, 긴 문서·코드·로그를 자연스러운 청크로 나눠 즉시 검색 가능한 Wake 버퍼에 적재한 뒤 순차적으로 15.1 MB Q8 NVMe 전문가에 영구 응고합니다.
+  </p>
+  <div class="form-col">
+    <label class="form-lbl" for="ingest-title-in">문서 제목 / 도메인 이름</label>
+    <input type="text" id="ingest-title-in" placeholder="예: Qwen4 시스템 설계서 / 프로젝트 백엔드 스펙" autofocus>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <label class="btn" style="cursor:pointer;">
+        파일 불러오기 (.txt/.md/.py/.json/.log)
+        <input type="file" id="ingest-file" accept=".txt,.md,.markdown,.log,.py,.js,.ts,.json,.yaml,.yml,.csv,.html,.css,.sh,.c,.cpp,.rs,.go" style="display:none;" onchange="loadIngestFile(this)">
+      </label>
+      <label style="font-size:0.8rem; color:var(--muted);">
+        청크 크기:
+        <select id="ingest-chunk-chars" style="padding:4px 8px; font-size:0.8rem;" onchange="updateIngestStats()">
+          <option value="1800">1,800자 (촘촘함)</option>
+          <option value="2200" selected>2,200자 (권장)</option>
+          <option value="2800">2,800자 (긴 단락)</option>
+        </select>
+      </label>
+    </div>
+    <label class="form-lbl" for="ingest-text">문서 본문 (붙여넣기 또는 위에서 파일 선택)</label>
+    <textarea id="ingest-text" rows="9" placeholder="수만 자 이상의 긴 문서나 스펙, 로그를 여기에 붙여넣으세요..." oninput="updateIngestStats()"></textarea>
+    <div id="ingest-stats" style="font-size:0.78rem; color:var(--accent); font-variant-numeric:tabular-nums;">0자 · 예상 0 청크</div>
+    <label class="chk" style="font-size:0.84rem;">
+      <input type="checkbox" id="ingest-sleep-now" checked> 수집 직후 백그라운드 Sleep v2 응고 시작 (해제 시 Sleep 전 임시 기억으로만 즉시 검색)
+    </label>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+      <button type="button" class="btn" onclick="document.getElementById('ingest-modal').close()">취소</button>
+      <button type="button" class="btn primary" id="ingest-submit-btn" onclick="submitIngest()">청크 수집 &amp; 학습 시작</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Modal: Teach New Knowledge -->
+<dialog id="teach-modal" closedby="any" aria-labelledby="teach-title">
+  <h1 id="teach-title" class="dlg-title">새 지식 / 사용자 규칙 학습</h1>
+  <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;">입력한 사실을 즉시 Wake 버퍼에 넣거나 곧바로 Sleep v2로 SSD 전문가에 응고합니다.</p>
+  <div class="form-col">
+    <label class="form-lbl" for="teach-domain">도메인 / 주제 이름</label>
+    <input type="text" id="teach-domain" placeholder="예: 내 로컬 서버 포트 설정 / Project Helios" autofocus>
+    <label class="form-lbl" for="teach-text">기억시킬 사실 &amp; 상세 내용 (자연어 문단)</label>
+    <textarea id="teach-text" rows="5" placeholder="예: 프로젝트 Helios의 게이트웨이는 포트 9400에서 동작하고, 인증 토큰 헤더는 X-Helios-Key를 사용한다..."></textarea>
+    <label class="chk" style="font-size:0.84rem; margin-top:4px;">
+      <input type="checkbox" id="teach-sleep-now" checked> 등록 직후 바로 Sleep v2 응고 실행
+    </label>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button type="button" class="btn" onclick="document.getElementById('teach-modal').close()">취소</button>
+      <button type="button" class="btn primary" onclick="submitTeach()">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Modal: Revise Expert -->
+<dialog id="revise-modal" closedby="any" aria-labelledby="revise-title">
+  <h1 id="revise-title" class="dlg-title">전문가 기억 수정 (Belief Revision)</h1>
+  <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;" id="rev-subtitle"></p>
+  <div class="form-col">
+    <input type="hidden" id="rev-eid">
+    <label class="form-lbl" for="rev-text">수정할 전체 최신 사실 내용 (기존 전문가 weights를 SSD에서 깨워 덮어쓰기 재응고)</label>
+    <textarea id="rev-text" rows="6"></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button type="button" class="btn" onclick="document.getElementById('revise-modal').close()">취소</button>
+      <button type="button" class="btn sleep-btn" onclick="submitRevise()">재응고 (Revise Sleep)</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Modal: Compact 2 -> 1 -->
+<dialog id="compact-modal" closedby="any" aria-labelledby="compact-title">
+  <h1 id="compact-title" class="dlg-title">Deep-Sleep Compaction (2 → 1 압축)</h1>
+  <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;">두 Cold/Hot SSD 전문가를 하나의 15.1 MB Q8 전문가로 합쳐 디스크와 Shadow Router 공간을 절약합니다.</p>
+  <div class="form-col">
+    <label class="form-lbl" for="cmp-a">Expert A</label>
+    <select id="cmp-a"></select>
+    <label class="form-lbl" for="cmp-b">Expert B</label>
+    <select id="cmp-b"></select>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button type="button" class="btn" onclick="document.getElementById('compact-modal').close()">취소</button>
+      <button type="button" class="btn sleep-btn" onclick="submitCompact()">압축 실행</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+let chatHistory = [];
+let cachedExperts = [];
+let wasSleeping = false;
+let wasInitializing = true;
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  if (name === 'experts' || name === 'wake') refreshAll();
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const MD_SANITIZER_CFG = {
+  elements: ['p', 'br', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'h1', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'strong', 'em', 'hr'],
+  attributes: ['class'],
+};
+
+function safeSetMarkdownHTML(el, html) {
+  if ('setHTML' in Element.prototype) {
+    try {
+      el.setHTML(html, { sanitizer: MD_SANITIZER_CFG });
+      return;
+    } catch {}
+  }
+  el.innerHTML = html;
+}
+
+function renderInlineMarkdown(escapedLine) {
+  const codeSpans = [];
+  let s = escapedLine.replace(/`([^`\n]+)`/g, (_, code) => {
+    const idx = codeSpans.length;
+    codeSpans.push(`<code>${code}</code>`);
+    return `\u0000CODE${idx}\u0000`;
+  });
+  s = s.replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/__([^_]+?)__/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+  return s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeSpans[Number(i)]);
+}
+
+function parseTableCells(row) {
+  let r = row.trim();
+  if (r.startsWith('|')) r = r.slice(1);
+  if (r.endsWith('|')) r = r.slice(0, -1);
+  return r.split('|').map(c => c.trim());
+}
+
+function isTableSeparator(line) {
+  const trimmed = line.trim();
+  if (!trimmed.includes('|') || !trimmed.includes('-')) return false;
+  return parseTableCells(trimmed).every(c => /^:?-{2,}:?$/.test(c));
+}
+
+function renderMarkdown(md) {
+  const raw = String(md || '').replace(/\r\n/g, '\n');
+  if (!raw.trim()) return '';
+
+  // 1. Protect fenced code blocks (including streaming unclosed fences)
+  const fences = [];
+  let text = raw.replace(/```([a-zA-Z0-9_+-]*)[ \t]*\n([\s\S]*?)(?:```|$)/g, (_, lang, code) => {
+    const idx = fences.length;
+    const cleanCode = code.replace(/\n$/, '');
+    const cls = lang ? ` class="lang-${escapeHtml(lang)}"` : '';
+    fences.push(`<pre><code${cls}>${escapeHtml(cleanCode)}</code></pre>`);
+    return `\n\u0000FENCE${idx}\u0000\n`;
+  });
+
+  // 2. Escape all remaining untrusted HTML before assembling allowlisted tags
+  text = escapeHtml(text);
+  const lines = text.split('\n');
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) { i++; continue; }
+
+    const fenceMatch = trimmed.match(/^\u0000FENCE(\d+)\u0000$/);
+    if (fenceMatch) {
+      out.push(fences[Number(fenceMatch[1])]);
+      i++;
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      out.push('<hr>');
+      i++;
+      continue;
+    }
+
+    // Headings
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      const lvl = hMatch[1].length;
+      out.push(`<h${lvl}>${renderInlineMarkdown(hMatch[2])}</h${lvl}>`);
+      i++;
+      continue;
+    }
+
+    // Markdown table
+    if (trimmed.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      const headers = parseTableCells(line);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|') && !/^\u0000FENCE\d+\u0000$/.test(lines[i].trim())) {
+        bodyRows.push(parseTableCells(lines[i]));
+        i++;
+      }
+      const thHtml = headers.map(h => `<th>${renderInlineMarkdown(h)}</th>`).join('');
+      const tbHtml = bodyRows.map(r => {
+        const tds = headers.map((_, ci) => `<td>${renderInlineMarkdown(r[ci] || '')}</td>`).join('');
+        return `<tr>${tds}</tr>`;
+      }).join('');
+      out.push(`<div class="md-tbl-wrap"><table><thead><tr>${thHtml}</tr></thead><tbody>${tbHtml}</tbody></table></div>`);
+      continue;
+    }
+
+    // Blockquote (`&gt;` because HTML was already escaped)
+    if (trimmed.startsWith('&gt;')) {
+      const qLines = [];
+      while (i < lines.length && lines[i].trim().startsWith('&gt;')) {
+        qLines.push(renderInlineMarkdown(lines[i].trim().replace(/^&gt;\s?/, '')));
+        i++;
+      }
+      out.push(`<blockquote>${qLines.join('<br>')}</blockquote>`);
+      continue;
+    }
+
+    // Unordered list
+    if (/^[-*+]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+        items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*[-*+]\s+/, ''))}</li>`);
+        i++;
+      }
+      out.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+        i++;
+      }
+      out.push(`<ol>${items.join('')}</ol>`);
+      continue;
+    }
+
+    // Regular paragraph
+    const pLines = [];
+    while (i < lines.length) {
+      const lt = lines[i].trim();
+      if (
+        !lt ||
+        /^\u0000FENCE\d+\u0000$/.test(lt) ||
+        /^(#{1,4})\s+/.test(lt) ||
+        /^(?:-{3,}|\*{3,}|_{3,})$/.test(lt) ||
+        lt.startsWith('&gt;') ||
+        /^[-*+]\s+/.test(lt) ||
+        /^\d+\.\s+/.test(lt) ||
+        (lt.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+      ) break;
+      pLines.push(renderInlineMarkdown(lines[i]));
+      i++;
+    }
+    if (pLines.length) out.push(`<p>${pLines.join('<br>')}</p>`);
+  }
+  return out.join('\n');
+}
+
+async function fetchJson(url, opts) {
+  const r = await fetch(url, opts);
+  const txt = await r.text();
+  try { return JSON.parse(txt); } catch { return { error: txt }; }
+}
+
+async function refreshStatus() {
+  const st = await fetchJson('/api/status');
+  if (!st || st.error) return;
+
+  const pill = document.getElementById('srv-pill');
+  const stLbl = document.getElementById('srv-state');
+  pill.className = 'pill ' + (st.initializing ? 'cold' : (st.sleeping ? 'sleep' : 'live'));
+  const sp = st.sleep_progress || {};
+  const sleepLabel = (sp.total > 0)
+    ? `SLEEPING ${sp.done || 0}/${sp.total}`
+    : 'SLEEPING (CONSOLIDATING)';
+  stLbl.textContent = st.initializing ? 'LOADING MODEL...' : (st.sleeping ? sleepLabel : 'READY (ONLINE)');
+  document.getElementById('sleep-now-btn').disabled = !!(st.sleeping || st.initializing);
+  if ((wasSleeping && !st.sleeping) || (wasInitializing && !st.initializing)) {
+    refreshExperts();
+    refreshWakeAndRuns();
+  }
+  wasSleeping = !!st.sleeping;
+  wasInitializing = !!st.initializing;
+
+  document.getElementById('st-gtt').textContent = `${st.gtt_used_gb.toFixed(1)} GB`;
+  document.getElementById('st-gtt-sub').textContent = `Alloc ${st.torch_alloc_gb.toFixed(1)} / 129.9 GB`;
+  document.getElementById('st-tps').textContent = st.last_decode_tps ? `${st.last_decode_tps.toFixed(1)} tok/s` : '대기 중';
+  document.getElementById('st-tps-sub').textContent = st.kernel_mode || 'Triton Block-FP8 + HIP Graph';
+  document.getElementById('st-ssd').textContent = `${st.ssd_pool_mb.toFixed(1)} MB`;
+  document.getElementById('st-hot-sub').textContent = `Hot Cap: ${st.hot_eids.length} / ${st.max_hot_experts} (Total ${st.total_experts})`;
+  document.getElementById('st-shadow').textContent = `${st.shadow_ram_kb.toFixed(1)} KB`;
+  document.getElementById('st-fault-sub').textContent = `Hits ${st.total_hits} / Faults ${st.total_faults}`;
+  document.getElementById('st-wake').textContent = `${st.pending_wake_count} pending`;
+  document.getElementById('st-idle-sub').textContent = st.auto_sleep_enabled
+    ? `Idle ${Math.floor(st.idle_seconds / 60)}m / ${st.idle_sleep_minutes}m`
+    : 'Auto-sleep paused';
+
+  const hotBox = document.getElementById('hot-slots-box');
+  hotBox.innerHTML = st.hot_eids.length
+    ? st.hot_eids.map(e => `<div class="pill hot" style="justify-content:space-between;"><span>${escapeHtml(e)}</span><span>15.1 MB</span></div>`).join('')
+    : '<span style="color:var(--muted);">현재 장착된 Hot 전문가 없음</span>';
+
+  document.getElementById('cfg-auto-sleep').checked = !!st.auto_sleep_enabled;
+  if (document.activeElement.id !== 'cfg-idle-min') {
+    document.getElementById('cfg-idle-min').value = st.idle_sleep_minutes;
+  }
+  if (st.sleep_log_tail) {
+    const lb = document.getElementById('sleep-live-log');
+    lb.textContent = st.sleep_log_tail;
+    lb.scrollTop = lb.scrollHeight;
+  }
+}
+
+async function refreshExperts() {
+  const data = await fetchJson('/api/experts');
+  cachedExperts = data.experts || [];
+  const tbody = document.getElementById('experts-tbody');
+  if (!cachedExperts.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">아직 SSD에 응고된 전문가가 없습니다. 대화를 나누거나 "+ 새 지식 학습"으로 첫 Sleep 전문가를 만들어 보세요.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = cachedExperts.map(e => {
+    const badge = e.status === 'HOT'
+      ? '<span class="pill hot">HOT VRAM</span>'
+      : '<span class="pill cold">COLD SSD</span>';
+    const pinBtn = e.pinned
+      ? `<button class="btn" style="padding:4px 8px;font-size:0.75rem;border-color:var(--amber);color:var(--amber);" onclick="togglePin('${e.eid}', false)">고정 해제</button>`
+      : `<button class="btn" style="padding:4px 8px;font-size:0.75rem;" onclick="togglePin('${e.eid}', true)">고정</button>`;
+    return `<tr>
+      <td><b>${escapeHtml(e.eid)}</b>${e.pinned ? ' 📌' : ''}</td>
+      <td>${badge}</td>
+      <td><div style="font-weight:600;">${escapeHtml(e.domain_name)}</div><div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">${escapeHtml(e.summary)}</div></td>
+      <td>${e.size_mb_q8.toFixed(1)} MB</td>
+      <td>${e.hit_count} / ${e.fault_count}</td>
+      <td>${e.last_cold_ms > 0 ? e.last_cold_ms.toFixed(1) + ' ms' : '-'}</td>
+      <td>${e.selectivity_ratio > 0 ? e.selectivity_ratio.toFixed(2) + 'x' : '-'}</td>
+      <td style="white-space:nowrap;">
+        ${pinBtn}
+        <button class="btn" style="padding:4px 8px;font-size:0.75rem;" onclick="openReviseModal('${e.eid}')">수정</button>
+        <button class="btn danger" style="padding:4px 8px;font-size:0.75rem;" onclick="forgetExpert('${e.eid}')">망각</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function refreshWakeAndRuns() {
+  const wdata = await fetchJson('/api/wake/buffer');
+  const wrows = wdata.items || [];
+  const wt = document.getElementById('wake-tbody');
+  wt.innerHTML = wrows.length ? wrows.map(w => `<tr>
+    <td><span class="pill ${w.status==='PENDING'?'hot':(w.status==='CONSOLIDATED'?'live':'')}">${escapeHtml(w.status)}</span></td>
+    <td>${w.value_score.toFixed(2)}<div style="font-size:0.74rem;color:var(--muted);">NLL ${w.surprise_nll.toFixed(2)}</div></td>
+    <td><b>${escapeHtml(w.domain_hint)}</b><div style="font-size:0.74rem;color:var(--muted);">${escapeHtml(w.capture_reason)}</div></td>
+    <td style="max-width:440px;">${escapeHtml(w.fact_summary)}</td>
+    <td style="white-space:nowrap;">
+      ${w.status === 'PENDING' ? `<button class="btn danger" style="padding:4px 8px;font-size:0.75rem;" onclick="dismissWake('${w.id}')">제외</button>` : (w.target_eid ? escapeHtml(w.target_eid) : '-')}
+    </td>
+  </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">수집된 Wake 항목이 없습니다.</td></tr>';
+
+  const rdata = await fetchJson('/api/sleep/runs');
+  const rrows = rdata.runs || [];
+  const rt = document.getElementById('runs-tbody');
+  rt.innerHTML = rrows.length ? rrows.map(r => {
+    const dur = r.finished_at ? ((r.finished_at - r.started_at).toFixed(1) + 's') : '진행 중';
+    return `<tr>
+      <td><code>${escapeHtml(r.run_id)}</code></td>
+      <td>${escapeHtml(r.trigger_mode)}</td>
+      <td><span class="pill ${r.status==='COMPLETED'?'live':(r.status==='RUNNING'?'sleep':'')}">${escapeHtml(r.status)}</span></td>
+      <td>${r.episodes_processed} ep / +${r.experts_created} / ~${r.experts_revised}</td>
+      <td>${dur}</td>
+      <td style="font-size:0.76rem;color:var(--muted);">${escapeHtml(JSON.stringify(r.metrics || {}))}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="6" style="color:var(--muted);">Sleep 실행 이력이 아직 없습니다.</td></tr>';
+}
+
+async function refreshAll() {
+  await Promise.all([refreshStatus(), refreshExperts(), refreshWakeAndRuns()]);
+}
+
+function renderTrace(trace) {
+  const sumEl = document.getElementById('trace-summary');
+  const barsEl = document.getElementById('trace-bars');
+  if (!trace) return;
+  const modePill = trace.route_mode === 'base_ood'
+    ? '<span class="pill">BASE-ONLY (0 MB SSD)</span>'
+    : (trace.faults > 0
+      ? `<span class="pill cold">COLD SSD PAGE FAULT (${trace.cold_ms.toFixed(1)} ms)</span>`
+      : '<span class="pill hot">HOT VRAM HIT (0 ms)</span>');
+  const finWarn = trace.finish_reason === 'length'
+    ? '<div style="color:var(--amber);margin-top:3px;">⚠️ 출력 한도 도달 (최대 출력 토큰을 높이거나 계속 작성 요청)</div>'
+    : '';
+  const ovInfo = trace.overflow_rolled_turns > 0
+    ? `<div style="color:var(--teal);margin-top:3px;">🔄 4K 롤오버: 오래된 ${trace.overflow_rolled_turns}개 메시지 → Sleep 버퍼</div>`
+    : '';
+  const thInfo = (trace.reasoning_effort && trace.reasoning_effort !== 'off')
+    ? ` · Thinking: <b>${escapeHtml(trace.reasoning_effort)}</b> (${trace.reasoning_tokens || 0} tok)`
+    : '';
+  sumEl.innerHTML = `
+    <div style="margin-bottom:6px;">${modePill}</div>
+    <div>Selected: <b>${escapeHtml((trace.selected_eids || []).join(', ') || 'None')}</b></div>
+    <div>Decode: <b>${(trace.decode_tps || 0).toFixed(1)} tok/s</b> · Prompt: <b>${trace.prompt_tokens || 0}</b> / Out: <b>${trace.completion_tokens || 0}</b>${thInfo}</div>
+    <div>Prompt NLL: <b>${(trace.prompt_nll || 0).toFixed(2)}</b> · Finish: <b>${escapeHtml(trace.finish_reason || 'stop')}</b></div>
+    ${ovInfo}
+    ${finWarn}
+    ${trace.wake_captured ? `<div style="color:var(--green);margin-top:3px;">+ Wake 버퍼 자동 기록됨 (${escapeHtml(trace.wake_id)})</div>` : ''}
+    ${trace.day0_used ? `<div style="color:var(--amber);margin-top:3px;">⚡ Sleep 전 임시 RAG 브리지 ${trace.day0_used}건 참조</div>` : ''}
+  `;
+  const sc = trace.shadow_scores || {};
+  const entries = Object.entries(sc).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  barsEl.innerHTML = entries.map(([eid, val]) => `
+    <div class="gate-row">
+      <div class="gate-head"><span>${escapeHtml(eid)}</span><span>${(val * 100).toFixed(1)}%</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, Math.max(2, val * 100)).toFixed(1)}%"></div></div>
+    </div>
+  `).join('');
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  document.getElementById('send-btn').disabled = true;
+
+  const log = document.getElementById('chat-log');
+  const uDiv = document.createElement('div');
+  uDiv.className = 'msg user';
+  uDiv.textContent = text;
+  log.appendChild(uDiv);
+
+  const aDiv = document.createElement('div');
+  aDiv.className = 'msg assistant';
+  const mdDiv = document.createElement('div');
+  mdDiv.className = 'md-body';
+  mdDiv.textContent = '응답 생성 중...';
+  aDiv.appendChild(mdDiv);
+  log.appendChild(aDiv);
+  log.scrollTop = log.scrollHeight;
+
+  let thinkDetails = null;
+  let thinkSummary = null;
+  let thinkBody = null;
+  let userToggledThink = false;
+
+  const ensureThinkBox = () => {
+    if (thinkDetails) return;
+    thinkDetails = document.createElement('details');
+    thinkDetails.className = 'think-box';
+    thinkDetails.open = true;
+    thinkSummary = document.createElement('summary');
+    thinkSummary.textContent = '💭 생각 과정 (스트리밍 중...)';
+    thinkSummary.addEventListener('click', () => { userToggledThink = true; });
+    thinkBody = document.createElement('div');
+    thinkBody.className = 'think-body';
+    thinkDetails.appendChild(thinkSummary);
+    thinkDetails.appendChild(thinkBody);
+    aDiv.insertBefore(thinkDetails, mdDiv);
+  };
+
+  chatHistory.push({ role: 'user', content: text });
+  const effort = document.getElementById('opt-effort').value || 'off';
+  const maxTokens = parseInt(document.getElementById('opt-max-tokens').value || '2048', 10);
+  const payload = {
+    messages: chatHistory,
+    max_tokens: maxTokens,
+    capture_wake: document.getElementById('opt-wake-capture').checked,
+    use_day0_bridge: document.getElementById('opt-day0-bridge').checked,
+    reasoning_effort: effort,
+    enable_thinking: effort !== 'off',
+  };
+
+  try {
+    const resp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      const errTxt = await resp.text();
+      mdDiv.textContent = '[오류] ' + errTxt;
+      return;
+    }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = '';
+    let fullThink = '';
+    let lastTrace = null;
+    let buf = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const raw = line.slice(6).trim();
+        if (raw === '[DONE]') continue;
+        try {
+          const ev = JSON.parse(raw);
+          if (ev.type === 'reasoning_delta') {
+            ensureThinkBox();
+            fullThink += ev.text;
+            thinkBody.textContent = fullThink;
+            thinkBody.scrollTop = thinkBody.scrollHeight;
+            log.scrollTop = log.scrollHeight;
+          } else if (ev.type === 'delta') {
+            if (thinkDetails && !fullText) {
+              thinkSummary.textContent = `💭 생각 과정 (${fullThink.length.toLocaleString()}자)`;
+              if (!userToggledThink) thinkDetails.open = false;
+            }
+            fullText += ev.text;
+            safeSetMarkdownHTML(mdDiv, renderMarkdown(fullText));
+            log.scrollTop = log.scrollHeight;
+          } else if (ev.type === 'trace') {
+            lastTrace = ev.trace;
+            renderTrace(lastTrace);
+          } else if (ev.type === 'error') {
+            mdDiv.textContent = '[오류] ' + ev.message;
+          }
+        } catch {}
+      }
+    }
+    if (thinkDetails && fullThink) {
+      const rt = (lastTrace && lastTrace.reasoning_tokens) ? `, ${lastTrace.reasoning_tokens} tok` : '';
+      thinkSummary.textContent = `💭 생각 과정 (${fullThink.length.toLocaleString()}자${rt})`;
+    }
+    if (fullText) {
+      safeSetMarkdownHTML(mdDiv, renderMarkdown(fullText));
+    } else if (fullThink) {
+      mdDiv.textContent = '(생각 단계에서 출력 한도에 도달했습니다. Thinking 강도를 낮추거나 최대 출력을 늘려 보세요.)';
+    }
+    chatHistory.push({ role: 'assistant', content: fullText });
+    if (lastTrace) {
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      const rt = lastTrace.route_mode === 'base_ood'
+        ? 'Base-Only (0 SSD I/O)'
+        : `${(lastTrace.selected_eids||[]).join('+')} · ${lastTrace.faults > 0 ? 'Cold '+lastTrace.cold_ms.toFixed(0)+'ms' : 'Hot Hit'}`;
+      let pillsHtml = `<span class="pill">${escapeHtml(rt)}</span><span class="pill">${(lastTrace.decode_tps||0).toFixed(1)} tok/s</span>`;
+      if (lastTrace.reasoning_effort && lastTrace.reasoning_effort !== 'off') {
+        pillsHtml += `<span class="pill sleep">Think: ${escapeHtml(lastTrace.reasoning_effort)}</span>`;
+      }
+      if (lastTrace.overflow_rolled_turns > 0) {
+        pillsHtml += `<span class="pill teal">🔄 4K 롤오버 ${lastTrace.overflow_rolled_turns}</span>`;
+      }
+      if (lastTrace.finish_reason === 'length') {
+        pillsHtml += '<span class="pill hot">⚠️ 출력 한도 도달</span>';
+      }
+      meta.innerHTML = pillsHtml;
+      const remBtn = document.createElement('button');
+      remBtn.className = 'btn';
+      remBtn.style.cssText = 'padding:2px 8px;font-size:0.72rem;';
+      remBtn.textContent = '+ 기억에 추가';
+      remBtn.onclick = () => rememberPair(text, fullText);
+      meta.appendChild(remBtn);
+      aDiv.appendChild(meta);
+    }
+    refreshStatus();
+  } catch (err) {
+    mdDiv.textContent = '[통신 오류] ' + err;
+  } finally {
+    document.getElementById('send-btn').disabled = false;
+  }
+}
+
+function clearChat() {
+  chatHistory = [];
+  document.getElementById('chat-log').innerHTML = '<div class="msg assistant"><div class="md-body"><p>대화가 초기화되었습니다. (SSD에 저장된 장기 기억 전문가는 그대로 유지됩니다.)</p></div></div>';
+}
+
+async function rememberPair(u, a) {
+  await fetchJson('/api/wake/add', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ domain_hint: u.slice(0, 48), user_text: u, assistant_text: a, fact_summary: `${u}\n${a}`, sleep_now: false }),
+  });
+  refreshAll();
+}
+
+function openTeachModal() { document.getElementById('teach-modal').showModal(); }
+
+function openIngestModal() {
+  updateIngestStats();
+  document.getElementById('ingest-modal').showModal();
+}
+
+function loadIngestFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('ingest-text').value = String(reader.result || '');
+    const titleEl = document.getElementById('ingest-title-in');
+    if (!titleEl.value.trim()) titleEl.value = file.name.replace(/\.[^.]+$/, '');
+    updateIngestStats();
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function updateIngestStats() {
+  const txt = document.getElementById('ingest-text').value || '';
+  const cc = parseInt(document.getElementById('ingest-chunk-chars').value || '2200', 10);
+  const chars = txt.trim().length;
+  const estTok = Math.round(chars / 3);
+  const estChunks = chars ? Math.max(1, Math.ceil(chars / Math.max(400, cc - 160))) : 0;
+  document.getElementById('ingest-stats').textContent =
+    `${chars.toLocaleString()}자 (약 ${estTok.toLocaleString()} tok) · 예상 ${estChunks}개 청크 → ${estChunks ? (estChunks * 15.1).toFixed(1) + ' MB Q8 SSD' : '0 MB'}`;
+}
+
+async function submitIngest() {
+  const title = document.getElementById('ingest-title-in').value.trim() || 'Long Document';
+  const text = document.getElementById('ingest-text').value.trim();
+  const chunkChars = parseInt(document.getElementById('ingest-chunk-chars').value || '2200', 10);
+  const sleepNow = document.getElementById('ingest-sleep-now').checked;
+  if (!text) return alert('문서 본문을 입력하거나 파일을 선택하세요.');
+  const btn = document.getElementById('ingest-submit-btn');
+  btn.disabled = true;
+  try {
+    const res = await fetchJson('/api/ingest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, text, chunk_chars: chunkChars, overlap_chars: 160, sleep_now: sleepNow }),
+    });
+    if (res.error) return alert('수집 오류: ' + res.error);
+    document.getElementById('ingest-modal').close();
+    document.getElementById('ingest-title-in').value = '';
+    document.getElementById('ingest-text').value = '';
+    document.getElementById('ingest-file').value = '';
+    updateIngestStats();
+    switchTab('wake');
+    refreshAll();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// Light-dismiss fallback for browsers without native <dialog closedby="any">
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const isOutside = (e, dlg) => {
+    const r = dlg.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+    let pressedOutside = false;
+    dlg.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, dlg); });
+    dlg.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e, dlg)) dlg.close(); });
+  }
+}
+
+async function submitTeach() {
+  const domain = document.getElementById('teach-domain').value.trim() || 'User Custom Memory';
+  const text = document.getElementById('teach-text').value.trim();
+  const sleepNow = document.getElementById('teach-sleep-now').checked;
+  if (!text) return alert('내용을 입력하세요.');
+  document.getElementById('teach-modal').close();
+  await fetchJson('/api/wake/add', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ domain_hint: domain, user_text: text, assistant_text: '', fact_summary: text, sleep_now: sleepNow }),
+  });
+  document.getElementById('teach-domain').value = '';
+  document.getElementById('teach-text').value = '';
+  refreshAll();
+}
+
+function openReviseModal(eid) {
+  const exp = cachedExperts.find(x => x.eid === eid);
+  if (!exp) return;
+  document.getElementById('rev-eid').value = eid;
+  document.getElementById('rev-subtitle').textContent = `대상: ${eid} (${exp.domain_name})`;
+  document.getElementById('rev-text').value = exp.summary || '';
+  document.getElementById('revise-modal').showModal();
+}
+
+async function submitRevise() {
+  const eid = document.getElementById('rev-eid').value;
+  const text = document.getElementById('rev-text').value.trim();
+  if (!text) return;
+  document.getElementById('revise-modal').close();
+  setTimeout(refreshStatus, 300);
+  await fetchJson(`/api/experts/${encodeURIComponent(eid)}/revise`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ updated_text: text }),
+  });
+  refreshAll();
+}
+
+function openCompactModal() {
+  if (cachedExperts.length < 2) return alert('압축하려면 최소 2개 이상의 전문가가 필요합니다.');
+  const opts = cachedExperts.map(e => `<option value="${e.eid}">${escapeHtml(e.eid)} — ${escapeHtml(e.domain_name)}</option>`).join('');
+  document.getElementById('cmp-a').innerHTML = opts;
+  document.getElementById('cmp-b').innerHTML = opts;
+  if (cachedExperts.length >= 2) document.getElementById('cmp-b').selectedIndex = 1;
+  document.getElementById('compact-modal').showModal();
+}
+
+async function submitCompact() {
+  const a = document.getElementById('cmp-a').value;
+  const b = document.getElementById('cmp-b').value;
+  if (a === b) return alert('서로 다른 두 전문가를 선택하세요.');
+  document.getElementById('compact-modal').close();
+  setTimeout(refreshStatus, 300);
+  await fetchJson('/api/experts/compact', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ eid_a: a, eid_b: b }),
+  });
+  refreshAll();
+}
+
+async function togglePin(eid, pinned) {
+  await fetchJson(`/api/experts/${encodeURIComponent(eid)}/pin`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pinned }),
+  });
+  refreshExperts();
+}
+
+async function forgetExpert(eid) {
+  if (!confirm(`${eid} 전문가를 기억에서 지우고 _archive/ 로 이동할까요?`)) return;
+  await fetchJson(`/api/experts/${encodeURIComponent(eid)}/forget`, { method: 'POST' });
+  refreshAll();
+}
+
+async function dismissWake(wid) {
+  await fetchJson('/api/wake/dismiss', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: wid }),
+  });
+  refreshWakeAndRuns();
+}
+
+async function triggerSleep() {
+  await fetchJson('/api/sleep/trigger', { method: 'POST' });
+  refreshAll();
+}
+
+async function updateDaemonConfig() {
+  await fetchJson('/api/sleep/config', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      auto_sleep_enabled: document.getElementById('cfg-auto-sleep').checked,
+      idle_sleep_minutes: parseInt(document.getElementById('cfg-idle-min').value || '15', 10),
+    }),
+  });
+  refreshStatus();
+}
+
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+
+refreshAll();
+setInterval(refreshStatus, 2500);
+</script>
+</body>
+</html>

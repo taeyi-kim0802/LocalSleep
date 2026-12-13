@@ -8,13 +8,19 @@ venv/
 
 # Model weights, SSD expert caches & runtime logs
 models/
+localsleep_state/
 ssd_experts*/
 ssd_smoke*/
 logs/
+_archive/
+_backup/
 *.safetensors
 *.bin
 *.pt
 *.pth
+*.db
+*.db-wal
+*.db-shm
 *.log
 
 # Raw downloaded public datasets (regenerated via experiments/fetch_*.py)

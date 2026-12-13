@@ -8,3 +8,4 @@ scikit-learn>=1.5.0
 numpy>=1.26.0
 matplotlib>=3.8.0
 requests>=2.31.0
+aiohttp>=3.9.0
