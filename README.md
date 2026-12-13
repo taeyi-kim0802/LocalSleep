@@ -59,6 +59,24 @@ flowchart LR
     HOT --> DEC["Stage 2: Zero-I/O Decode<br/>(Base + S_a + S_b, 0.00 MB Decode Read)"]
 ```
 
+### Core Mathematical Formulation
+
+Across the upper MoE layers $l \in L$ (e.g., `layers[20..39]`), each Sleep Expert $k$ consists of a cold-swappable SwiGLU FFN $S_k^{(l)}$ (`15.1 MB` Q8 total on NVMe) and a tiny VRAM-resident **Shadow Router Row** $(\mathbf{p}_k^{(l)} \in \mathbb{R}^{d},\; b_k^{(l)} \in [0.05, 0.85])$ (`160 KB` FP32 total across 20 layers):
+
+1. **Mean-Centered Shadow Gate (`Stage 1 Prefill Scan`)** — subtracts the calibrated neutral layer mean $\boldsymbol{\mu}_l$ to remove decoder anisotropy, then scores every Hot & Cold expert in one prefill pass ($\tau = 12.0$):
+
+$$\hat{\mathbf{x}}_c^{(l)} = \frac{\mathbf{x}^{(l)} - \boldsymbol{\mu}_l}{\|\mathbf{x}^{(l)} - \boldsymbol{\mu}_l\|_2}, \qquad g_k^{(l)}(\mathbf{x}) = \sigma\!\left(\tau \left(\hat{\mathbf{x}}_c^{(l)} \cdot \frac{\mathbf{p}_k^{(l)}}{\|\mathbf{p}_k^{(l)}\|_2} - b_k^{(l)}\right)\right)$$
+
+$$\text{score}(k) = \frac{1}{|L|} \sum_{l \in L} \operatorname{TopKMean}_{t \in \text{user}}\!\left(g_k^{(l)}(\mathbf{x}_t),\; 3\right), \qquad \mathcal{A}(q) = \operatorname{Top}_2\!\left\{k \mid \text{score}(k) \ge \theta_{\text{gate}}\right\}$$
+
+2. **FFN Null-Space Orthogonality Loss (`NREM / REM Sleep`)** — forces $S_k^{(l)}$ to behave as an exact zero residual outside its own domain ($\lambda = 24$ on `Qwen4-35B-FP8`), preventing cross-expert interference under Hyper-Connections:
+
+$$\mathcal{L}_{\text{null}}(k) = \lambda \cdot \frac{1}{|L|} \sum_{l \in L} \mathbb{E}_{\mathbf{x} \in \mathcal{X}_{\text{neg}}}\!\left[\left\|S_k^{(l)}(\mathbf{x})\right\|_2^2\right]$$
+
+3. **Zero-I/O Additive Multi-Hop Decode (`Stage 2`)** — pages in at most 2 active experts $\mathcal{A}(q)$ once at prefill and adds them directly into the frozen MoE residual stream (`0.00 MB` NVMe reads during decode):
+
+$$\mathbf{y}^{(l)} = \operatorname{BaseMoE}^{(l)}(\mathbf{x}) + \sum_{k \in \mathcal{A}(q)} S_k^{(l)}(\mathbf{x}), \qquad |\mathcal{A}(q)| \le 2$$
+
 ---
 
 ## Results gallery
